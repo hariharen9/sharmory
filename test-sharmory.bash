@@ -419,6 +419,8 @@ git remote add origin "$REMOTE_REPO"
 echo "hello" > file1.txt
 echo "main.go dummy" > main.go
 git add -A && git commit -q -m "initial commit"
+echo "v2" >> file1.txt
+git add -A && git commit -q -m "second commit"
 git push -q -u origin main
 
 git checkout -q -b feature/test-branch
@@ -480,16 +482,19 @@ _run_one() {
     local label="$1" cmd="$2" seq="$3"
     local logfile="$RESULTSDIR/${seq}.log"
     local resfile="$RESULTSDIR/${seq}.res"
+    local testwork="$SANDBOX/w_${seq}"
+    cp -Rp "$WORKDIR" "$testwork"
     local rc
     if [[ -n "$TIMEOUT_BIN" ]]; then
-        "$TIMEOUT_BIN" 10 bash -c "source '$ENVFILE'; cd '$WORKDIR'; $cmd" \
+        "$TIMEOUT_BIN" 10 bash -c "source '$ENVFILE'; cd '$testwork'; $cmd" \
             >"$logfile" 2>&1 </dev/null
         rc=$?
     else
-        bash -c "source '$ENVFILE'; cd '$WORKDIR'; $cmd" \
+        bash -c "source '$ENVFILE'; cd '$testwork'; $cmd" \
             >"$logfile" 2>&1 </dev/null
         rc=$?
     fi
+    rm -rf "$testwork"
     if [[ $rc -eq 0 ]]; then
         printf 'PASS %s\n' "$label" > "$resfile"
     else
@@ -766,8 +771,8 @@ run  "viteclean"         "mkdir -p node_modules dist && touch package-lock.json 
 run  "reactcomp(no-arg)" "reactcomp; [[ \$? -ne 0 ]]"
 run  "reactcomp(js)"     "reactcomp MyBtn /tmp/sharmory-comp-test && [ -f /tmp/sharmory-comp-test/MyBtn/MyBtn.jsx ] && grep -q 'MyBtn' /tmp/sharmory-comp-test/MyBtn/MyBtn.jsx; ret=\$?; rm -rf /tmp/sharmory-comp-test; [ \$ret -eq 0 ]"
 run  "reactcomp(ts)"     "mkdir -p /tmp/sharmory-tsbtn-work && cd /tmp/sharmory-tsbtn-work && touch tsconfig.json && reactcomp TsBtn /tmp/sharmory-tsbtn && [ -f /tmp/sharmory-tsbtn/TsBtn/TsBtn.tsx ]; ret=\$?; rm -rf /tmp/sharmory-tsbtn /tmp/sharmory-tsbtn-work; [ \$ret -eq 0 ]"
-run  "viteenv(no-example)" "viteenv; [[ \$? -ne 0 ]]"
-run  "viteenv(copies)"   "printf 'VITE_API=http://localhost\n' > .env.example && viteenv && [ -f .env ] && grep -q VITE_API .env; ret=\$?; rm -f .env .env.example; [ \$ret -eq 0 ]"
+run  "viteenv(no-example)" "rm -f .env .env.example && viteenv; [[ \$? -ne 0 ]]"
+run  "viteenv(copies)"   "rm -f .env && printf 'VITE_API=http://localhost\n' > .env.example && viteenv && [ -f .env ] && grep -q VITE_API .env; ret=\$?; rm -f .env .env.example; [ \$ret -eq 0 ]"
 run  "viteenv(exists)"   "touch .env && viteenv; [ -f .env ]; ret=\$?; rm -f .env; [ \$ret -eq 0 ]"
 run  "vitelint(no-tools)" "vitelint 2>&1 | grep -q 'ESLint'; true"
 run  "vitelint(no-tsconfig)" "vitelint 2>&1 | grep -q 'skipping tsc'; true"
