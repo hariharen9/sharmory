@@ -7,6 +7,25 @@ on:
     branches: [ main ]
 
 jobs:
+  verify:
+    name: Verify parity & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Zsh for syntax check
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+
+      - name: Run parity, registry, and build checks
+        run: |
+          python3 utils/verify.py
+          zsh -n functions.zsh
+          bash -n functions.bash
+
   test-zsh:
     name: Test Zsh on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

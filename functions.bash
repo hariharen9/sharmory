@@ -26,50 +26,32 @@
 # This prevents "defining function based on alias" parse errors when a plugin
 # manager (oh-my-zsh, Prezto, etc.) has already claimed one of our names.
 unalias -- \
-    mkcd up lsd fcd ftext permsof extract compress duh sizeof findbig \
-    emptydirs dupfind bak cwd clipcopy clip watchrun \
-    treelist recent swap trash lst catn \
-    gitundo branchclean branchage gitlog-today gacp gclone gwip gunwip \
-    gitprune gswitch prdiff gitcontributors gitsize gitconflicts gitignore \
-    gstash grebase gopen gpr gitbranch-rename gitlog-graph gcleanup \
-    grecentbranch gcamend gdiffstage greview gstats gitarchive \
-    dockernuke dockerclean-images dclean dockerlogs dsh dockersizes dimages \
-    dstats dcup dcdown dhealth dvols dports \
-    k8sctx klogs kexec ktop kevents \
-    denv dbuild kns kdesc kport \
-    krestart kscale kdel ksecret kcp \
-    covreport gomodwhy goclean goupdate gobench gonew gowatch \
-    gorace gobuild goxbuild gocover-func goenv golist goversion gotest gomod-name govscan goimpl \
-    npmclean npmscripts npmoutdated npmsize \
-    nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit nodeinfo npmdedup npmwatch \
-    venvcreate pyclean pyfreeze pipinstall \
-    pyversion pycheck pytest-run pywatch pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv \
-    myip localip killport portwho certcheck dnscheck httpstatus apihit \
-    flushdns weather tcpcheck shorten \
-    tlscheck portscan ipinfo \
-    pingcheck sshconfig headers proxy \
-    passgen pubkey genssh b64e b64d urlencode urldecode hashfile genuuid \
-    jwtdecode dotenv-check \
-    mem cpu pidtree fkill now timer \
-    diskusage envdiff ports sysinfo openports \
-    cpuwatch memwatch \
-    note jsonpp envload ffind cheat calc qr \
-    todo mkproject epoch diffjson retry \
-    hist mktemplate envswitch alias-list \
-    jenk-crumb jenk-build jenk-logs jenk-jobs \
-    speed sshcopy \
-    gemclean rbver rboutdated rspecf \
-    m2size gradlesize jarinfo javaver mvntree \
-    pgc myc redisc pgdump dbforward \
-    serve todogrep basec colorconv tunnel \
-    bench diffdir openat worktree licensegen \
-    mkvite vitedev vitebuild viteclean reactcomp viteenv vitelint mkviteapi \
-    cronlist cronadd cronrm cronedit cronhuman cronnext \
-    apiwatch apimock apidiff curltime openapipp \
-    envgen envrequire envexport envmask envsync \
-    ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump \
-    killdev devclean findreplace slugify codestats pathclean \
-    sharmory-update sharmory-doctor sharmory-setup sharmory-bench sharmory \
+    mkcd up lsd fcd ftext permsof extract compress duh sizeof \
+    findbig emptydirs dupfind bak cwd clipcopy clip watchrun treelist recent \
+    swap trash lst catn gitundo branchclean branchage gitlog-today gacp gclone \
+    gwip gunwip gitprune gswitch prdiff gitcontributors gitsize gitconflicts gitignore gstash \
+    grebase gopen gpr gitbranch-rename gitlog-graph gcleanup grecentbranch gcamend gdiffstage greview \
+    gstats gitarchive dockernuke dockerclean-images dclean dockerlogs dsh dockersizes dimages k8sctx \
+    klogs kexec ktop kevents denv dbuild kns kdesc kport dstats \
+    dcup dcdown dhealth dvols dports krestart kscale kdel ksecret kcp \
+    gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver mvntree pgc \
+    myc redisc pgdump dbforward serve todogrep basec colorconv tunnel bench \
+    diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean reactcomp viteenv \
+    vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext apiwatch apimock \
+    apidiff curltime openapipp envgen envrequire envexport envmask envsync covreport gomodwhy \
+    goclean goupdate gobench gonew gowatch gorace gobuild goxbuild gocover-func goenv \
+    golist goversion gotest gomod-name govscan goimpl npmclean npmscripts npmoutdated npmsize \
+    nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit nodeinfo npmdedup \
+    npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run pywatch pydeps \
+    pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport portwho certcheck \
+    dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck portscan ipinfo \
+    pingcheck sshconfig headers proxy passgen pubkey genssh b64e b64d urlencode \
+    urldecode hashfile genuuid jwtdecode dotenv-check mem cpu pidtree fkill now \
+    timer diskusage envdiff ports sysinfo cpuwatch memwatch note jsonpp envload \
+    ffind todo mkproject epoch diffjson retry cheat calc qr hist \
+    mktemplate envswitch openports speed sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs \
+    sharmory-update ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev \
+    devclean findreplace slugify codestats pathclean sharmory-doctor sharmory-setup sharmory-bench sharmory \
     2>/dev/null; true
 
 # Current version — bump this on every release
@@ -4221,8 +4203,8 @@ _SHARMORY_REGISTRY=(
     'docker^dclean^Prune unused Docker data^dclean^'
     'docker^dockerlogs^Tail container logs with timestamps^dockerlogs <container>^'
     'docker^dsh^Shell into a running container^dsh^fzf'
-    'docker^dimages^Fuzzy-pick an image to run, inspect, or delete^dimages^fzf'
     'docker^dockersizes^Human-readable local image sizes^dockersizes^'
+    'docker^dimages^Fuzzy-pick an image to run, inspect, or delete^dimages^fzf'
     'docker^denv^Print a container environment^denv <container>^'
     'docker^dbuild^Build an image tagged from the directory name^dbuild [tag]^'
     'docker^dstats^One-shot container resource usage snapshot^dstats^'
@@ -4310,7 +4292,7 @@ _SHARMORY_REGISTRY=(
     'go^gomod-name^Print the module name from go.mod^gomod-name^'
     'go^govscan^Scan dependencies for vulnerabilities^govscan^govulncheck'
     'go^goimpl^Show go doc (or guru implements) for a type^goimpl <TypeName>^'
-    'node^npmclean^Delete node_modules and reinstall^npmclean^'
+    'node^npmclean^Delete node_modules + lockfile and reinstall (npm/yarn/pnpm)^npmclean^'
     'node^npmscripts^List package.json scripts^npmscripts^jq'
     'node^npmoutdated^Show outdated npm dependencies^npmoutdated^'
     'node^npmsize^Size of node_modules^npmsize^'
@@ -4357,9 +4339,9 @@ _SHARMORY_REGISTRY=(
     'net^pingcheck^Five pings with a short summary^pingcheck <host>^'
     'net^sshconfig^Host entries from ~/.ssh/config^sshconfig^'
     'net^headers^HTTP response headers^headers <url>^'
+    'net^proxy^Toggle http(s)_proxy env vars^proxy <on [host:port]|off|status>^'
     'net^speed^Internet speed test (speedtest-cli, fast, or curl fallback)^speed^speedtest-cli,fast'
     'net^sshcopy^Copy SSH public key to a remote host^sshcopy <user@host> [identity-file]^'
-    'net^proxy^Toggle http(s)_proxy env vars^proxy <on [host:port]|off|status>^'
     'security^passgen^Random base64 password^passgen [bytes]^'
     'security^pubkey^Print SSH public keys^pubkey^'
     'security^genssh^Generate an ed25519 SSH keypair^genssh <key-name> [email]^'

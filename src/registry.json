@@ -1,0 +1,1818 @@
+{
+  "version": "1.2.0",
+  "commands": [
+    {
+      "category": "files",
+      "name": "mkcd",
+      "description": "Make a directory and cd into it",
+      "usage": "mkcd <dir>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "up",
+      "description": "Go up N directory levels",
+      "usage": "up [n]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "lsd",
+      "description": "List directory (eza if present)",
+      "usage": "lsd",
+      "deps": "eza"
+    },
+    {
+      "category": "files",
+      "name": "fcd",
+      "description": "Fuzzy cd into a subdirectory",
+      "usage": "fcd",
+      "deps": "fzf"
+    },
+    {
+      "category": "files",
+      "name": "ftext",
+      "description": "Fuzzy-search file contents and open in editor",
+      "usage": "ftext",
+      "deps": "fzf"
+    },
+    {
+      "category": "files",
+      "name": "permsof",
+      "description": "Show file permissions by owner/group/other",
+      "usage": "permsof <file>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "extract",
+      "description": "Extract an archive by extension",
+      "usage": "extract <archive-file>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "compress",
+      "description": "Compress a file or directory",
+      "usage": "compress <output> <path>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "duh",
+      "description": "Disk usage of items in the current directory",
+      "usage": "duh",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "sizeof",
+      "description": "Sizes of subdirectories, largest first",
+      "usage": "sizeof [path]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "findbig",
+      "description": "Find files above a given size",
+      "usage": "findbig [size] [dir]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "emptydirs",
+      "description": "Find and optionally remove empty directories",
+      "usage": "emptydirs [dir]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "dupfind",
+      "description": "Find duplicate files by hash",
+      "usage": "dupfind [dir]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "bak",
+      "description": "Timestamped backup copy of a file",
+      "usage": "bak <file>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "cwd",
+      "description": "Copy the working directory path to the clipboard",
+      "usage": "cwd",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "clipcopy",
+      "description": "Copy a file contents to the clipboard",
+      "usage": "clipcopy <file>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "clip",
+      "description": "Copy stdin or a file to the clipboard",
+      "usage": "clip [file]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "watchrun",
+      "description": "Re-run a command when a path changes",
+      "usage": "watchrun <path> -- <command...>",
+      "deps": "entr,fswatch"
+    },
+    {
+      "category": "files",
+      "name": "treelist",
+      "description": "Recursive tree listing",
+      "usage": "treelist [dir] [depth]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "recent",
+      "description": "Most recently modified files",
+      "usage": "recent [n]",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "swap",
+      "description": "Atomically swap two filenames",
+      "usage": "swap <file-a> <file-b>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "trash",
+      "description": "Move a path to the system trash",
+      "usage": "trash <file-or-dir>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "lst",
+      "description": "List files modified within a time window",
+      "usage": "lst <duration>",
+      "deps": ""
+    },
+    {
+      "category": "files",
+      "name": "catn",
+      "description": "Print file contents with line numbers",
+      "usage": "catn <file>",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitundo",
+      "description": "Undo last commit, keep changes staged",
+      "usage": "gitundo",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "branchclean",
+      "description": "Delete local branches already merged",
+      "usage": "branchclean",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "branchage",
+      "description": "Local branches sorted by last commit date",
+      "usage": "branchage",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitlog-today",
+      "description": "Your commits since midnight",
+      "usage": "gitlog-today",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gacp",
+      "description": "Add, commit, and push",
+      "usage": "gacp <commit message>",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gclone",
+      "description": "Clone a repo and cd into it",
+      "usage": "gclone <repo-url> [dir]",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gwip",
+      "description": "Checkpoint commit of uncommitted work",
+      "usage": "gwip",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gunwip",
+      "description": "Undo the last gwip commit",
+      "usage": "gunwip",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitprune",
+      "description": "Delete local branches whose remotes are gone",
+      "usage": "gitprune",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gswitch",
+      "description": "Fuzzy-switch git branch",
+      "usage": "gswitch",
+      "deps": "fzf"
+    },
+    {
+      "category": "git",
+      "name": "prdiff",
+      "description": "Diff current branch against a base",
+      "usage": "prdiff [base-branch]",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitcontributors",
+      "description": "Commit counts by author",
+      "usage": "gitcontributors",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitsize",
+      "description": "Size of the .git directory",
+      "usage": "gitsize",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitconflicts",
+      "description": "List unresolved merge conflict files",
+      "usage": "gitconflicts",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitignore",
+      "description": "Append a gitignore.io template",
+      "usage": "gitignore <lang1,lang2,...>",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gstash",
+      "description": "Interactive stash picker",
+      "usage": "gstash",
+      "deps": "fzf"
+    },
+    {
+      "category": "git",
+      "name": "grebase",
+      "description": "Interactive rebase N commits",
+      "usage": "grebase [n]",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gopen",
+      "description": "Open the origin remote in a browser",
+      "usage": "gopen",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gpr",
+      "description": "Open PR creation page for current branch",
+      "usage": "gpr",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitbranch-rename",
+      "description": "Rename a branch locally and on the remote",
+      "usage": "gitbranch-rename <old> <new>",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitlog-graph",
+      "description": "Pretty one-line graph log",
+      "usage": "gitlog-graph",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gcleanup",
+      "description": "Prune remotes, delete merged branches, tidy Go",
+      "usage": "gcleanup",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "grecentbranch",
+      "description": "Recently checked-out branches from reflog",
+      "usage": "grecentbranch [n]",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gcamend",
+      "description": "Amend last commit message without touching stage",
+      "usage": "gcamend <new message>",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gdiffstage",
+      "description": "Show what is currently staged",
+      "usage": "gdiffstage",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "greview",
+      "description": "Open the last open PR for the current branch",
+      "usage": "greview",
+      "deps": "gh"
+    },
+    {
+      "category": "git",
+      "name": "gstats",
+      "description": "Per-author commit counts and lines changed",
+      "usage": "gstats [--since <date>]",
+      "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gitarchive",
+      "description": "Archive HEAD into a zip/tar/tar.gz (ext = format, default zip)",
+      "usage": "gitarchive <name[.ext]>",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dockernuke",
+      "description": "Force stop and remove a container",
+      "usage": "dockernuke <container>",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dockerclean-images",
+      "description": "Remove dangling Docker images",
+      "usage": "dockerclean-images",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dclean",
+      "description": "Prune unused Docker data",
+      "usage": "dclean",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dockerlogs",
+      "description": "Tail container logs with timestamps",
+      "usage": "dockerlogs <container>",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dsh",
+      "description": "Shell into a running container",
+      "usage": "dsh",
+      "deps": "fzf"
+    },
+    {
+      "category": "docker",
+      "name": "dockersizes",
+      "description": "Human-readable local image sizes",
+      "usage": "dockersizes",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dimages",
+      "description": "Fuzzy-pick an image to run, inspect, or delete",
+      "usage": "dimages",
+      "deps": "fzf"
+    },
+    {
+      "category": "docker",
+      "name": "denv",
+      "description": "Print a container environment",
+      "usage": "denv <container>",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dbuild",
+      "description": "Build an image tagged from the directory name",
+      "usage": "dbuild [tag]",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dstats",
+      "description": "One-shot container resource usage snapshot",
+      "usage": "dstats",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dcup",
+      "description": "Bring up docker-compose services",
+      "usage": "dcup",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dcdown",
+      "description": "Tear down docker-compose services",
+      "usage": "dcdown",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dhealth",
+      "description": "Health status of all containers",
+      "usage": "dhealth",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dvols",
+      "description": "Human-readable sizes of Docker volumes",
+      "usage": "dvols",
+      "deps": ""
+    },
+    {
+      "category": "docker",
+      "name": "dports",
+      "description": "Published port mappings for all containers",
+      "usage": "dports",
+      "deps": ""
+    },
+    {
+      "category": "k8s",
+      "name": "k8sctx",
+      "description": "Switch kubectl context and namespace",
+      "usage": "k8sctx",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "klogs",
+      "description": "Stream logs from a picked pod",
+      "usage": "klogs",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kexec",
+      "description": "Exec a shell into a picked pod",
+      "usage": "kexec",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "ktop",
+      "description": "Pods by CPU or memory",
+      "usage": "ktop [cpu|memory]",
+      "deps": "kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kevents",
+      "description": "Namespace events, most recent last",
+      "usage": "kevents",
+      "deps": "kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kns",
+      "description": "Set the current kubectl namespace",
+      "usage": "kns <namespace>",
+      "deps": "kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kdesc",
+      "description": "Describe a picked pod",
+      "usage": "kdesc",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kport",
+      "description": "Port-forward to a pod",
+      "usage": "kport <local-port> <pod> <remote-port>",
+      "deps": "kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "krestart",
+      "description": "Rollout-restart a picked deployment",
+      "usage": "krestart",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kscale",
+      "description": "Scale a picked deployment",
+      "usage": "kscale <replicas>",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kdel",
+      "description": "Force-delete a picked stuck pod",
+      "usage": "kdel",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "ksecret",
+      "description": "Decode and print a picked secret",
+      "usage": "ksecret",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "k8s",
+      "name": "kcp",
+      "description": "Copy a file to/from a picked pod",
+      "usage": "kcp <local-path> <pod-path>",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "ruby",
+      "name": "gemclean",
+      "description": "Uninstall old/duplicate gem versions",
+      "usage": "gemclean",
+      "deps": "gem"
+    },
+    {
+      "category": "ruby",
+      "name": "rbver",
+      "description": "Fuzzy-pick and switch Ruby version",
+      "usage": "rbver",
+      "deps": "fzf,rbenv or rvm"
+    },
+    {
+      "category": "ruby",
+      "name": "rboutdated",
+      "description": "List outdated gems from Gemfile.lock",
+      "usage": "rboutdated",
+      "deps": "bundle"
+    },
+    {
+      "category": "ruby",
+      "name": "rspecf",
+      "description": "Re-run last-failed RSpec examples",
+      "usage": "rspecf [args...]",
+      "deps": "bundle,rspec"
+    },
+    {
+      "category": "java",
+      "name": "m2size",
+      "description": "Size of the local Maven repository cache",
+      "usage": "m2size",
+      "deps": ""
+    },
+    {
+      "category": "java",
+      "name": "gradlesize",
+      "description": "Size of the local Gradle cache",
+      "usage": "gradlesize",
+      "deps": ""
+    },
+    {
+      "category": "java",
+      "name": "jarinfo",
+      "description": "Inspect a jar manifest and contents",
+      "usage": "jarinfo <path-to-jar>",
+      "deps": "unzip"
+    },
+    {
+      "category": "java",
+      "name": "javaver",
+      "description": "Fuzzy-pick and switch JAVA_HOME",
+      "usage": "javaver",
+      "deps": "fzf,jenv or sdkman"
+    },
+    {
+      "category": "java",
+      "name": "mvntree",
+      "description": "Maven dependency tree",
+      "usage": "mvntree",
+      "deps": "mvn"
+    },
+    {
+      "category": "db",
+      "name": "pgc",
+      "description": "Connect to Postgres (PG* env vars)",
+      "usage": "pgc",
+      "deps": "psql"
+    },
+    {
+      "category": "db",
+      "name": "myc",
+      "description": "Connect to MySQL (MYSQL_* env vars)",
+      "usage": "myc",
+      "deps": "mysql"
+    },
+    {
+      "category": "db",
+      "name": "redisc",
+      "description": "Connect to Redis (REDIS_* env vars)",
+      "usage": "redisc",
+      "deps": "redis-cli"
+    },
+    {
+      "category": "db",
+      "name": "pgdump",
+      "description": "Dump a Postgres database to a .sql file",
+      "usage": "pgdump <database>",
+      "deps": "pg_dump"
+    },
+    {
+      "category": "db",
+      "name": "dbforward",
+      "description": "Port-forward to a picked k8s service",
+      "usage": "dbforward <local-port> <remote-port>",
+      "deps": "fzf,kubectl"
+    },
+    {
+      "category": "dev",
+      "name": "serve",
+      "description": "Serve the current directory over HTTP",
+      "usage": "serve [port]",
+      "deps": "python3 or npx"
+    },
+    {
+      "category": "dev",
+      "name": "todogrep",
+      "description": "Find TODO/FIXME/HACK/XXX comments",
+      "usage": "todogrep [dir]",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "basec",
+      "description": "Convert a number between bases",
+      "usage": "basec <number>",
+      "deps": "bc"
+    },
+    {
+      "category": "dev",
+      "name": "colorconv",
+      "description": "Convert hex color to RGB or RGB to hex",
+      "usage": "colorconv <#rrggbb | r g b>",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "tunnel",
+      "description": "Open an ngrok tunnel to a local port",
+      "usage": "tunnel <port>",
+      "deps": "ngrok"
+    },
+    {
+      "category": "dev",
+      "name": "bench",
+      "description": "Time N runs of a command",
+      "usage": "bench <runs> <command...>",
+      "deps": "bc"
+    },
+    {
+      "category": "dev",
+      "name": "diffdir",
+      "description": "Recursively diff two directories",
+      "usage": "diffdir <dir-a> <dir-b>",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "openat",
+      "description": "Open editor at a file and line",
+      "usage": "openat <file>[:<line>]",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "worktree",
+      "description": "Fuzzy-manage git worktrees",
+      "usage": "worktree <add|switch|remove>",
+      "deps": "fzf"
+    },
+    {
+      "category": "dev",
+      "name": "licensegen",
+      "description": "Generate a LICENSE file",
+      "usage": "licensegen <mit|apache2> [author] [year]",
+      "deps": ""
+    },
+    {
+      "category": "react",
+      "name": "mkvite",
+      "description": "Scaffold a Vite+React app",
+      "usage": "mkvite <app-name> [template]",
+      "deps": "npx"
+    },
+    {
+      "category": "react",
+      "name": "vitedev",
+      "description": "Start the Vite dev server",
+      "usage": "vitedev",
+      "deps": "npm"
+    },
+    {
+      "category": "react",
+      "name": "vitebuild",
+      "description": "Production build with bundle size report",
+      "usage": "vitebuild",
+      "deps": "npm"
+    },
+    {
+      "category": "react",
+      "name": "viteclean",
+      "description": "Wipe node_modules/dist and reinstall",
+      "usage": "viteclean",
+      "deps": "npm"
+    },
+    {
+      "category": "react",
+      "name": "reactcomp",
+      "description": "Scaffold a React component",
+      "usage": "reactcomp <ComponentName> [dir]",
+      "deps": ""
+    },
+    {
+      "category": "react",
+      "name": "viteenv",
+      "description": "Copy .env.example to .env",
+      "usage": "viteenv",
+      "deps": ""
+    },
+    {
+      "category": "react",
+      "name": "vitelint",
+      "description": "ESLint + Prettier + TypeScript check",
+      "usage": "vitelint [--fix]",
+      "deps": "npm"
+    },
+    {
+      "category": "react",
+      "name": "mkviteapi",
+      "description": "Scaffold a companion API folder",
+      "usage": "mkviteapi [name] [--fastify]",
+      "deps": ""
+    },
+    {
+      "category": "cron",
+      "name": "cronlist",
+      "description": "List crontab entries",
+      "usage": "cronlist",
+      "deps": ""
+    },
+    {
+      "category": "cron",
+      "name": "cronadd",
+      "description": "Append a new cron job",
+      "usage": "cronadd \"<schedule>\" \"<command>\"",
+      "deps": ""
+    },
+    {
+      "category": "cron",
+      "name": "cronrm",
+      "description": "Fuzzy-remove a cron job",
+      "usage": "cronrm",
+      "deps": "fzf"
+    },
+    {
+      "category": "cron",
+      "name": "cronedit",
+      "description": "Open crontab in editor",
+      "usage": "cronedit",
+      "deps": ""
+    },
+    {
+      "category": "cron",
+      "name": "cronhuman",
+      "description": "Translate cron expression to English",
+      "usage": "cronhuman \"<schedule>\"",
+      "deps": ""
+    },
+    {
+      "category": "cron",
+      "name": "cronnext",
+      "description": "Show next N run times for a cron expression",
+      "usage": "cronnext \"<schedule>\" [count]",
+      "deps": "python3"
+    },
+    {
+      "category": "api",
+      "name": "apiwatch",
+      "description": "Poll an endpoint and log status + time",
+      "usage": "apiwatch <url> [interval]",
+      "deps": "curl"
+    },
+    {
+      "category": "api",
+      "name": "apimock",
+      "description": "Spin up a local mock JSON API server",
+      "usage": "apimock <file.json> [port]",
+      "deps": "npx"
+    },
+    {
+      "category": "api",
+      "name": "apidiff",
+      "description": "Diff two JSON API responses",
+      "usage": "apidiff <a> <b>",
+      "deps": "jq"
+    },
+    {
+      "category": "api",
+      "name": "curltime",
+      "description": "Detailed HTTP timing breakdown",
+      "usage": "curltime <url>",
+      "deps": "curl"
+    },
+    {
+      "category": "api",
+      "name": "openapipp",
+      "description": "Validate and lint an OpenAPI spec",
+      "usage": "openapipp <spec-file>",
+      "deps": "npx"
+    },
+    {
+      "category": "env",
+      "name": "envgen",
+      "description": "Generate .env.example from .env",
+      "usage": "envgen [src] [out]",
+      "deps": ""
+    },
+    {
+      "category": "env",
+      "name": "envrequire",
+      "description": "Assert required env vars are set",
+      "usage": "envrequire VAR1 VAR2 ...",
+      "deps": ""
+    },
+    {
+      "category": "env",
+      "name": "envexport",
+      "description": "Print export statements from a .env file",
+      "usage": "envexport [file]",
+      "deps": ""
+    },
+    {
+      "category": "env",
+      "name": "envmask",
+      "description": "Print .env with secret values masked",
+      "usage": "envmask [file]",
+      "deps": ""
+    },
+    {
+      "category": "env",
+      "name": "envsync",
+      "description": "Compare .env against .env.example",
+      "usage": "envsync [env] [example]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "covreport",
+      "description": "Go tests with HTML coverage report",
+      "usage": "covreport",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gomodwhy",
+      "description": "Why a module is in the Go graph",
+      "usage": "gomodwhy <module-path>",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "goclean",
+      "description": "gofmt, vet, and mod tidy",
+      "usage": "goclean",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "goupdate",
+      "description": "Upgrade Go module dependencies",
+      "usage": "goupdate",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gobench",
+      "description": "Run Go benchmarks with memory stats",
+      "usage": "gobench [pattern]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gonew",
+      "description": "Scaffold a minimal Go module",
+      "usage": "gonew <module-path>",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gowatch",
+      "description": "Re-run Go tests on save",
+      "usage": "gowatch",
+      "deps": "entr"
+    },
+    {
+      "category": "go",
+      "name": "gorace",
+      "description": "Run Go tests with the race detector",
+      "usage": "gorace [./...]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gobuild",
+      "description": "Build a Go binary from the current module",
+      "usage": "gobuild [output]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "goxbuild",
+      "description": "Cross-compile a Go binary",
+      "usage": "goxbuild <GOOS> <GOARCH> [output]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gocover-func",
+      "description": "Coverage breakdown per function",
+      "usage": "gocover-func",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "goenv",
+      "description": "Show Go environment variables",
+      "usage": "goenv",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "golist",
+      "description": "List all packages in the module",
+      "usage": "golist",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "goversion",
+      "description": "Go version and key paths",
+      "usage": "goversion",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gotest",
+      "description": "Run go test -v",
+      "usage": "gotest [./...]",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "gomod-name",
+      "description": "Print the module name from go.mod",
+      "usage": "gomod-name",
+      "deps": ""
+    },
+    {
+      "category": "go",
+      "name": "govscan",
+      "description": "Scan dependencies for vulnerabilities",
+      "usage": "govscan",
+      "deps": "govulncheck"
+    },
+    {
+      "category": "go",
+      "name": "goimpl",
+      "description": "Show go doc (or guru implements) for a type",
+      "usage": "goimpl <TypeName>",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmclean",
+      "description": "Delete node_modules + lockfile and reinstall (npm/yarn/pnpm)",
+      "usage": "npmclean",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmscripts",
+      "description": "List package.json scripts",
+      "usage": "npmscripts",
+      "deps": "jq"
+    },
+    {
+      "category": "node",
+      "name": "npmoutdated",
+      "description": "Show outdated npm dependencies",
+      "usage": "npmoutdated",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmsize",
+      "description": "Size of node_modules",
+      "usage": "npmsize",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "nodeversion",
+      "description": "Node.js, npm, yarn, and pnpm versions",
+      "usage": "nodeversion",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "nvmuse",
+      "description": "Switch Node version via nvm or fnm",
+      "usage": "nvmuse <version>",
+      "deps": "nvm,fnm"
+    },
+    {
+      "category": "node",
+      "name": "tscheck",
+      "description": "TypeScript type-check (no emit)",
+      "usage": "tscheck",
+      "deps": "tsc"
+    },
+    {
+      "category": "node",
+      "name": "npxrun",
+      "description": "Run a package with npx",
+      "usage": "npxrun <package> [args...]",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmglobal",
+      "description": "List global npm packages",
+      "usage": "npmglobal",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmlink",
+      "description": "Link this package globally or into a project",
+      "usage": "npmlink [target-dir]",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "noderepl",
+      "description": "Node REPL with project node_modules on path",
+      "usage": "noderepl",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmaudit",
+      "description": "Run npm audit",
+      "usage": "npmaudit",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "nodeinfo",
+      "description": "Summary of the current Node project",
+      "usage": "nodeinfo",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmdedup",
+      "description": "Deduplicate the npm dependency tree",
+      "usage": "npmdedup",
+      "deps": ""
+    },
+    {
+      "category": "node",
+      "name": "npmwatch",
+      "description": "Watch files and re-run an npm script",
+      "usage": "npmwatch [script]",
+      "deps": "nodemon,entr"
+    },
+    {
+      "category": "python",
+      "name": "venvcreate",
+      "description": "Create and activate ./venv",
+      "usage": "venvcreate",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyclean",
+      "description": "Remove __pycache__ and .pyc files",
+      "usage": "pyclean",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyfreeze",
+      "description": "Write requirements.txt from pip freeze",
+      "usage": "pyfreeze",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pipinstall",
+      "description": "pip install -r requirements.txt",
+      "usage": "pipinstall",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyversion",
+      "description": "Python/pip versions and active venv",
+      "usage": "pyversion",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pycheck",
+      "description": "Lint with ruff/flake8 and type-check with mypy",
+      "usage": "pycheck [path]",
+      "deps": "ruff,flake8,mypy"
+    },
+    {
+      "category": "python",
+      "name": "pytest-run",
+      "description": "Run pytest -v",
+      "usage": "pytest-run [args...]",
+      "deps": "pytest"
+    },
+    {
+      "category": "python",
+      "name": "pywatch",
+      "description": "Watch .py files and re-run pytest",
+      "usage": "pywatch [test-path]",
+      "deps": "entr,watchexec"
+    },
+    {
+      "category": "python",
+      "name": "pydeps",
+      "description": "List installed pip packages",
+      "usage": "pydeps",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyupgrade",
+      "description": "Upgrade packages from requirements.txt",
+      "usage": "pyupgrade",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyrequirements-diff",
+      "description": "Diff pip freeze against requirements.txt",
+      "usage": "pyrequirements-diff",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyrun",
+      "description": "Run a script via the active venv python",
+      "usage": "pyrun <script.py> [args...]",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyprofile",
+      "description": "Profile a script with cProfile",
+      "usage": "pyprofile <script.py> [args...]",
+      "deps": ""
+    },
+    {
+      "category": "python",
+      "name": "pyvenv",
+      "description": "Create .venv and activate (uv if available)",
+      "usage": "pyvenv",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "myip",
+      "description": "Public-facing IP address",
+      "usage": "myip",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "localip",
+      "description": "Local network IP address",
+      "usage": "localip",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "killport",
+      "description": "Kill whatever is listening on a port",
+      "usage": "killport <port> [port ...]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "portwho",
+      "description": "Process listening on a TCP port",
+      "usage": "portwho <port>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "certcheck",
+      "description": "TLS certificate expiry for a domain",
+      "usage": "certcheck <domain>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "dnscheck",
+      "description": "A, CNAME, and MX records",
+      "usage": "dnscheck <domain>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "httpstatus",
+      "description": "HTTP status code for a URL",
+      "usage": "httpstatus <url>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "apihit",
+      "description": "GET a URL, pretty-print JSON, show timing",
+      "usage": "apihit <url> [curl-args...]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "flushdns",
+      "description": "Flush the local DNS cache",
+      "usage": "flushdns",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "weather",
+      "description": "Weather via wttr.in",
+      "usage": "weather [location]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "tcpcheck",
+      "description": "TCP reachability check",
+      "usage": "tcpcheck <host> <port>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "shorten",
+      "description": "Shorten a URL with is.gd",
+      "usage": "shorten <url>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "tlscheck",
+      "description": "Full TLS cert chain info for a domain",
+      "usage": "tlscheck <domain>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "portscan",
+      "description": "Scan a TCP port range (pure /dev/tcp)",
+      "usage": "portscan <host> <start> [end]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "ipinfo",
+      "description": "IP geolocation and ASN via ipinfo.io",
+      "usage": "ipinfo [ip]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "pingcheck",
+      "description": "Five pings with a short summary",
+      "usage": "pingcheck <host>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "sshconfig",
+      "description": "Host entries from ~/.ssh/config",
+      "usage": "sshconfig",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "headers",
+      "description": "HTTP response headers",
+      "usage": "headers <url>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "proxy",
+      "description": "Toggle http(s)_proxy env vars",
+      "usage": "proxy <on [host:port]|off|status>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "speed",
+      "description": "Internet speed test (speedtest-cli, fast, or curl fallback)",
+      "usage": "speed",
+      "deps": "speedtest-cli,fast"
+    },
+    {
+      "category": "net",
+      "name": "sshcopy",
+      "description": "Copy SSH public key to a remote host",
+      "usage": "sshcopy <user@host> [identity-file]",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "passgen",
+      "description": "Random base64 password",
+      "usage": "passgen [bytes]",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "pubkey",
+      "description": "Print SSH public keys",
+      "usage": "pubkey",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "genssh",
+      "description": "Generate an ed25519 SSH keypair",
+      "usage": "genssh <key-name> [email]",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "b64e",
+      "description": "Base64-encode text",
+      "usage": "b64e <text>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "b64d",
+      "description": "Base64-decode text",
+      "usage": "b64d <base64-text>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "urlencode",
+      "description": "URL-encode text",
+      "usage": "urlencode <text>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "urldecode",
+      "description": "URL-decode text",
+      "usage": "urldecode <text>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "hashfile",
+      "description": "MD5, SHA1, and SHA256 of a file",
+      "usage": "hashfile <file>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "genuuid",
+      "description": "Random UUID v4",
+      "usage": "genuuid",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "jwtdecode",
+      "description": "Decode a JWT header and payload",
+      "usage": "jwtdecode <token>",
+      "deps": ""
+    },
+    {
+      "category": "security",
+      "name": "dotenv-check",
+      "description": "Lint a .env file",
+      "usage": "dotenv-check [file]",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "mem",
+      "description": "Physical memory usage",
+      "usage": "mem",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "cpu",
+      "description": "Snapshot of CPU/process activity",
+      "usage": "cpu",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "pidtree",
+      "description": "Process tree for a PID",
+      "usage": "pidtree <pid>",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "fkill",
+      "description": "Fuzzy-pick a process and kill it",
+      "usage": "fkill",
+      "deps": "fzf"
+    },
+    {
+      "category": "system",
+      "name": "now",
+      "description": "Current date and time",
+      "usage": "now",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "timer",
+      "description": "Countdown timer",
+      "usage": "timer <seconds> [label]",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "diskusage",
+      "description": "Disk usage via ncdu or df/du",
+      "usage": "diskusage [path]",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "envdiff",
+      "description": "Diff two .env files by key",
+      "usage": "envdiff <file1> <file2>",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "ports",
+      "description": "Listening TCP/UDP ports",
+      "usage": "ports",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "sysinfo",
+      "description": "One-screen system summary",
+      "usage": "sysinfo",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "openports",
+      "description": "Listening ports flagged by exposure",
+      "usage": "openports",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "cpuwatch",
+      "description": "Live CPU load monitor",
+      "usage": "cpuwatch [interval-seconds]",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "memwatch",
+      "description": "Live memory usage monitor",
+      "usage": "memwatch [interval-seconds]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "note",
+      "description": "Append or view notes in ~/notes",
+      "usage": "note <text|today|list|search <text>>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "jsonpp",
+      "description": "Pretty-print a JSON file",
+      "usage": "jsonpp <file>",
+      "deps": "jq"
+    },
+    {
+      "category": "prod",
+      "name": "envload",
+      "description": "Load a .env file into the shell",
+      "usage": "envload [file]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "ffind",
+      "description": "Find files by name or search contents",
+      "usage": "ffind <text> | ffind -f <filename>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "cheat",
+      "description": "tldr or man for a command",
+      "usage": "cheat <command>",
+      "deps": "tldr"
+    },
+    {
+      "category": "prod",
+      "name": "calc",
+      "description": "Command-line calculator",
+      "usage": "calc <expression>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "qr",
+      "description": "QR code in the terminal",
+      "usage": "qr <text>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "todo",
+      "description": "Append or list entries in ~/todo.md",
+      "usage": "todo [text]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "mkproject",
+      "description": "Scaffold a project directory",
+      "usage": "mkproject <name> [go|node|python]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "epoch",
+      "description": "Unix epoch and human datetime",
+      "usage": "epoch [epoch|date]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "diffjson",
+      "description": "Semantic diff of two JSON files",
+      "usage": "diffjson <file-a> <file-b>",
+      "deps": "jq"
+    },
+    {
+      "category": "prod",
+      "name": "retry",
+      "description": "Retry a command with exponential backoff",
+      "usage": "retry <max-attempts> <command> [args...]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "hist",
+      "description": "Fuzzy-search shell history and paste selection",
+      "usage": "hist",
+      "deps": "fzf"
+    },
+    {
+      "category": "prod",
+      "name": "mktemplate",
+      "description": "Create project from a user template",
+      "usage": "mktemplate <template> <project>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "envswitch",
+      "description": "Load a named env profile",
+      "usage": "envswitch [profile-name]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "alias-list",
+      "description": "List user-defined aliases in a neat table",
+      "usage": "alias-list [pattern]",
+      "deps": ""
+    },
+    {
+      "category": "jenkins",
+      "name": "jenk-crumb",
+      "description": "Jenkins CSRF crumb",
+      "usage": "jenk-crumb",
+      "deps": "jq"
+    },
+    {
+      "category": "jenkins",
+      "name": "jenk-build",
+      "description": "Trigger a Jenkins job build",
+      "usage": "jenk-build <job-name>",
+      "deps": ""
+    },
+    {
+      "category": "jenkins",
+      "name": "jenk-logs",
+      "description": "Console log of the last Jenkins build",
+      "usage": "jenk-logs <job-name>",
+      "deps": ""
+    },
+    {
+      "category": "jenkins",
+      "name": "jenk-jobs",
+      "description": "List Jenkins job names",
+      "usage": "jenk-jobs",
+      "deps": "jq"
+    },
+    {
+      "category": "meta",
+      "name": "sharmory",
+      "description": "Interactive catalog and dispatcher",
+      "usage": "sharmory [list|help|run|doctor]",
+      "deps": ""
+    },
+    {
+      "category": "meta",
+      "name": "sharmory-doctor",
+      "description": "Environment health check",
+      "usage": "sharmory doctor",
+      "deps": ""
+    },
+    {
+      "category": "meta",
+      "name": "sharmory-setup",
+      "description": "Install optional CLI tools (fzf, jq, ...)",
+      "usage": "sharmory-setup",
+      "deps": ""
+    },
+    {
+      "category": "meta",
+      "name": "sharmory-bench",
+      "description": "Measure Sharmory source time in a clean shell",
+      "usage": "sharmory-bench [runs]",
+      "deps": ""
+    },
+    {
+      "category": "meta",
+      "name": "sharmory-update",
+      "description": "Download the latest Sharmory from GitHub",
+      "usage": "sharmory-update",
+      "deps": ""
+    },
+    {
+      "category": "ai",
+      "name": "ai",
+      "description": "Prompt local Ollama or OpenAI/Gemini API (supports pipes)",
+      "usage": "ai <prompt>",
+      "deps": "curl"
+    },
+    {
+      "category": "ai",
+      "name": "gcommit-ai",
+      "description": "Generate a conventional commit message from staged diff",
+      "usage": "gcommit-ai",
+      "deps": "git"
+    },
+    {
+      "category": "ai",
+      "name": "gai",
+      "description": "Shortcut for gcommit-ai",
+      "usage": "gai",
+      "deps": "git"
+    },
+    {
+      "category": "ai",
+      "name": "ollamals",
+      "description": "List running Ollama models and VRAM usage",
+      "usage": "ollamals",
+      "deps": ""
+    },
+    {
+      "category": "ai",
+      "name": "ollamastop",
+      "description": "Unload/stop a running Ollama model",
+      "usage": "ollamastop [model]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "corscheck",
+      "description": "Check CORS response headers for a URL",
+      "usage": "corscheck <url> [origin]",
+      "deps": "curl"
+    },
+    {
+      "category": "security",
+      "name": "jwtexpire",
+      "description": "Show human-readable time remaining for a JWT",
+      "usage": "jwtexpire <token>",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "webhook-dump",
+      "description": "Spin up a local HTTP listener to dump incoming webhooks",
+      "usage": "webhook-dump [port]",
+      "deps": ""
+    },
+    {
+      "category": "net",
+      "name": "killdev",
+      "description": "Kill common dev server ports (3000, 3001, 5173, 8000, 8080)",
+      "usage": "killdev [extra-ports...]",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "devclean",
+      "description": "Clean heavy dev caches (node_modules, pycache, docker, pkg)",
+      "usage": "devclean",
+      "deps": ""
+    },
+    {
+      "category": "dev",
+      "name": "findreplace",
+      "description": "Safe find and replace across text files with preview",
+      "usage": "findreplace <find> <replace> [dir]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "slugify",
+      "description": "Convert text to a clean URL/branch slug",
+      "usage": "slugify <text>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "codestats",
+      "description": "Line count statistics grouped by file extension",
+      "usage": "codestats [dir]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "pathclean",
+      "description": "Deduplicate and clean non-existent directories from PATH",
+      "usage": "pathclean",
+      "deps": ""
+    }
+  ]
+}

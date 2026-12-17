@@ -3695,27 +3695,27 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "files"; Name = "mkcd"; Description = "Make a directory and cd into it"; Usage = "mkcd <dir>"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "up"; Description = "Go up N directory levels"; Usage = "up [n]"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "lsd"; Description = "List directory (eza if present)"; Usage = "lsd"; Deps = "eza" }
-        [pscustomobject]@{ Category = "files"; Name = "permsof"; Description = "Show file ACL permissions"; Usage = "permsof <file>"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "fcd"; Description = "Fuzzy cd into a subdirectory"; Usage = "fcd"; Deps = "fzf" }
+        [pscustomobject]@{ Category = "files"; Name = "ftext"; Description = "Fuzzy-search file contents and open in editor"; Usage = "ftext"; Deps = "fzf" }
+        [pscustomobject]@{ Category = "files"; Name = "permsof"; Description = "Show file permissions by owner/group/other"; Usage = "permsof <file>"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "extract"; Description = "Extract an archive by extension"; Usage = "extract <archive-file>"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "compress"; Description = "Compress a file or directory to zip"; Usage = "compress <output.zip> <path>"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "duh"; Description = "Sizes of items in the current directory"; Usage = "duh"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "compress"; Description = "Compress a file or directory"; Usage = "compress <output> <path>"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "duh"; Description = "Disk usage of items in the current directory"; Usage = "duh"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "sizeof"; Description = "Sizes of subdirectories, largest first"; Usage = "sizeof [path]"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "findbig"; Description = "Find files above a given size in MB"; Usage = "findbig [sizeMB] [dir]"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "findbig"; Description = "Find files above a given size"; Usage = "findbig [size] [dir]"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "emptydirs"; Description = "Find and optionally remove empty directories"; Usage = "emptydirs [dir]"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "dupfind"; Description = "Find duplicate files by SHA256"; Usage = "dupfind [dir]"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "dupfind"; Description = "Find duplicate files by hash"; Usage = "dupfind [dir]"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "bak"; Description = "Timestamped backup copy of a file"; Usage = "bak <file>"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "cwd"; Description = "Copy the working directory path to the clipboard"; Usage = "cwd"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "clipcopy"; Description = "Copy a file contents to the clipboard"; Usage = "clipcopy <file>"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "clip"; Description = "Copy stdin or file to clipboard"; Usage = "clip [file]"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "clip"; Description = "Copy stdin or a file to the clipboard"; Usage = "clip [file]"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "watchrun"; Description = "Re-run a command when a path changes"; Usage = "watchrun <path> -- <command...>"; Deps = "entr,fswatch" }
         [pscustomobject]@{ Category = "files"; Name = "treelist"; Description = "Recursive tree listing"; Usage = "treelist [dir] [depth]"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "recent"; Description = "Most recently modified files"; Usage = "recent [n]"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "swap"; Description = "Swap two filenames"; Usage = "swap <file-a> <file-b>"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "trash"; Description = "Move a path to the Recycle Bin"; Usage = "trash <file-or-dir>"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "swap"; Description = "Atomically swap two filenames"; Usage = "swap <file-a> <file-b>"; Deps = "" }
+        [pscustomobject]@{ Category = "files"; Name = "trash"; Description = "Move a path to the system trash"; Usage = "trash <file-or-dir>"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "lst"; Description = "List files modified within a time window"; Usage = "lst <duration>"; Deps = "" }
         [pscustomobject]@{ Category = "files"; Name = "catn"; Description = "Print file contents with line numbers"; Usage = "catn <file>"; Deps = "" }
-        [pscustomobject]@{ Category = "files"; Name = "fcd"; Description = "Interactively cd into a subdirectory via fzf"; Usage = "fcd"; Deps = "fzf" }
-        [pscustomobject]@{ Category = "files"; Name = "ftext"; Description = "Fuzzy-search file contents and open match"; Usage = "ftext"; Deps = "fzf" }
-        [pscustomobject]@{ Category = "files"; Name = "watchrun"; Description = "Re-run a command on file change"; Usage = "watchrun <path> <command>"; Deps = "watchexec" }
         [pscustomobject]@{ Category = "git"; Name = "gitundo"; Description = "Undo last commit, keep changes staged"; Usage = "gitundo"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "branchclean"; Description = "Delete local branches already merged"; Usage = "branchclean"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "branchage"; Description = "Local branches sorted by last commit date"; Usage = "branchage"; Deps = "" }
@@ -3725,6 +3725,7 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "git"; Name = "gwip"; Description = "Checkpoint commit of uncommitted work"; Usage = "gwip"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gunwip"; Description = "Undo the last gwip commit"; Usage = "gunwip"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitprune"; Description = "Delete local branches whose remotes are gone"; Usage = "gitprune"; Deps = "" }
+        [pscustomobject]@{ Category = "git"; Name = "gswitch"; Description = "Fuzzy-switch git branch"; Usage = "gswitch"; Deps = "fzf" }
         [pscustomobject]@{ Category = "git"; Name = "prdiff"; Description = "Diff current branch against a base"; Usage = "prdiff [base-branch]"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitcontributors"; Description = "Commit counts by author"; Usage = "gitcontributors"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitsize"; Description = "Size of the .git directory"; Usage = "gitsize"; Deps = "" }
@@ -3733,14 +3734,13 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "git"; Name = "gstash"; Description = "Interactive stash picker"; Usage = "gstash"; Deps = "fzf" }
         [pscustomobject]@{ Category = "git"; Name = "grebase"; Description = "Interactive rebase N commits"; Usage = "grebase [n]"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gopen"; Description = "Open the origin remote in a browser"; Usage = "gopen"; Deps = "" }
+        [pscustomobject]@{ Category = "git"; Name = "gpr"; Description = "Open PR creation page for current branch"; Usage = "gpr"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitbranch-rename"; Description = "Rename a branch locally and on the remote"; Usage = "gitbranch-rename <old> <new>"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitlog-graph"; Description = "Pretty one-line graph log"; Usage = "gitlog-graph"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gcleanup"; Description = "Prune remotes, delete merged branches, tidy Go"; Usage = "gcleanup"; Deps = "" }
-        [pscustomobject]@{ Category = "git"; Name = "gswitch"; Description = "Fuzzy-pick and checkout a branch"; Usage = "gswitch"; Deps = "fzf" }
-        [pscustomobject]@{ Category = "git"; Name = "gpr"; Description = "Open a PR for the current branch"; Usage = "gpr"; Deps = "" }
-        [pscustomobject]@{ Category = "git"; Name = "gcamend"; Description = "Amend the last commit message"; Usage = "gcamend <message>"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "grecentbranch"; Description = "Recently checked-out branches from reflog"; Usage = "grecentbranch [n]"; Deps = "" }
-        [pscustomobject]@{ Category = "git"; Name = "gdiffstage"; Description = "Show staged diff (git diff --cached)"; Usage = "gdiffstage"; Deps = "" }
+        [pscustomobject]@{ Category = "git"; Name = "gcamend"; Description = "Amend last commit message without touching stage"; Usage = "gcamend <new message>"; Deps = "" }
+        [pscustomobject]@{ Category = "git"; Name = "gdiffstage"; Description = "Show what is currently staged"; Usage = "gdiffstage"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "greview"; Description = "Open the last open PR for the current branch"; Usage = "greview"; Deps = "gh" }
         [pscustomobject]@{ Category = "git"; Name = "gstats"; Description = "Per-author commit counts and lines changed"; Usage = "gstats [--since <date>]"; Deps = "" }
         [pscustomobject]@{ Category = "git"; Name = "gitarchive"; Description = "Archive HEAD into a zip/tar/tar.gz (ext = format, default zip)"; Usage = "gitarchive <name[.ext]>"; Deps = "" }
@@ -3748,50 +3748,50 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "docker"; Name = "dockerclean-images"; Description = "Remove dangling Docker images"; Usage = "dockerclean-images"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dclean"; Description = "Prune unused Docker data"; Usage = "dclean"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dockerlogs"; Description = "Tail container logs with timestamps"; Usage = "dockerlogs <container>"; Deps = "" }
+        [pscustomobject]@{ Category = "docker"; Name = "dsh"; Description = "Shell into a running container"; Usage = "dsh"; Deps = "fzf" }
         [pscustomobject]@{ Category = "docker"; Name = "dockersizes"; Description = "Human-readable local image sizes"; Usage = "dockersizes"; Deps = "" }
+        [pscustomobject]@{ Category = "docker"; Name = "dimages"; Description = "Fuzzy-pick an image to run, inspect, or delete"; Usage = "dimages"; Deps = "fzf" }
         [pscustomobject]@{ Category = "docker"; Name = "denv"; Description = "Print a container environment"; Usage = "denv <container>"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dbuild"; Description = "Build an image tagged from the directory name"; Usage = "dbuild [tag]"; Deps = "" }
-        [pscustomobject]@{ Category = "docker"; Name = "dsh"; Description = "Fuzzy-pick a container and open a shell"; Usage = "dsh"; Deps = "fzf,docker" }
-        [pscustomobject]@{ Category = "docker"; Name = "dimages"; Description = "Fuzzy-pick an image to run, inspect, or delete"; Usage = "dimages"; Deps = "fzf" }
         [pscustomobject]@{ Category = "docker"; Name = "dstats"; Description = "One-shot container resource usage snapshot"; Usage = "dstats"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dcup"; Description = "Bring up docker-compose services"; Usage = "dcup"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dcdown"; Description = "Tear down docker-compose services"; Usage = "dcdown"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dhealth"; Description = "Health status of all containers"; Usage = "dhealth"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dvols"; Description = "Human-readable sizes of Docker volumes"; Usage = "dvols"; Deps = "" }
         [pscustomobject]@{ Category = "docker"; Name = "dports"; Description = "Published port mappings for all containers"; Usage = "dports"; Deps = "" }
+        [pscustomobject]@{ Category = "k8s"; Name = "k8sctx"; Description = "Switch kubectl context and namespace"; Usage = "k8sctx"; Deps = "fzf,kubectl" }
+        [pscustomobject]@{ Category = "k8s"; Name = "klogs"; Description = "Stream logs from a picked pod"; Usage = "klogs"; Deps = "fzf,kubectl" }
+        [pscustomobject]@{ Category = "k8s"; Name = "kexec"; Description = "Exec a shell into a picked pod"; Usage = "kexec"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "ktop"; Description = "Pods by CPU or memory"; Usage = "ktop [cpu|memory]"; Deps = "kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "kevents"; Description = "Namespace events, most recent last"; Usage = "kevents"; Deps = "kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "kns"; Description = "Set the current kubectl namespace"; Usage = "kns <namespace>"; Deps = "kubectl" }
-        [pscustomobject]@{ Category = "k8s"; Name = "kdesc"; Description = "Describe a pod (fzf or name)"; Usage = "kdesc [pod-name]"; Deps = "fzf,kubectl" }
+        [pscustomobject]@{ Category = "k8s"; Name = "kdesc"; Description = "Describe a picked pod"; Usage = "kdesc"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "kport"; Description = "Port-forward to a pod"; Usage = "kport <local-port> <pod> <remote-port>"; Deps = "kubectl" }
-        [pscustomobject]@{ Category = "k8s"; Name = "k8sctx"; Description = "Fuzzy-switch kubectl context and namespace"; Usage = "k8sctx"; Deps = "fzf,kubectl" }
-        [pscustomobject]@{ Category = "k8s"; Name = "klogs"; Description = "Fuzzy-pick a pod and stream its logs"; Usage = "klogs"; Deps = "fzf,kubectl" }
-        [pscustomobject]@{ Category = "k8s"; Name = "kexec"; Description = "Fuzzy-pick a pod and exec into it"; Usage = "kexec [shell]"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "krestart"; Description = "Rollout-restart a picked deployment"; Usage = "krestart"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "kscale"; Description = "Scale a picked deployment"; Usage = "kscale <replicas>"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "kdel"; Description = "Force-delete a picked stuck pod"; Usage = "kdel"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "k8s"; Name = "ksecret"; Description = "Decode and print a picked secret"; Usage = "ksecret"; Deps = "fzf,kubectl" }
-        [pscustomobject]@{ Category = "k8s"; Name = "kcp"; Description = "Copy a file to/from a picked pod"; Usage = "kcp <source> <destination>"; Deps = "fzf,kubectl" }
+        [pscustomobject]@{ Category = "k8s"; Name = "kcp"; Description = "Copy a file to/from a picked pod"; Usage = "kcp <local-path> <pod-path>"; Deps = "fzf,kubectl" }
         [pscustomobject]@{ Category = "ruby"; Name = "gemclean"; Description = "Uninstall old/duplicate gem versions"; Usage = "gemclean"; Deps = "gem" }
         [pscustomobject]@{ Category = "ruby"; Name = "rbver"; Description = "Fuzzy-pick and switch Ruby version"; Usage = "rbver"; Deps = "fzf,rbenv or rvm" }
         [pscustomobject]@{ Category = "ruby"; Name = "rboutdated"; Description = "List outdated gems from Gemfile.lock"; Usage = "rboutdated"; Deps = "bundle" }
         [pscustomobject]@{ Category = "ruby"; Name = "rspecf"; Description = "Re-run last-failed RSpec examples"; Usage = "rspecf [args...]"; Deps = "bundle,rspec" }
         [pscustomobject]@{ Category = "java"; Name = "m2size"; Description = "Size of the local Maven repository cache"; Usage = "m2size"; Deps = "" }
         [pscustomobject]@{ Category = "java"; Name = "gradlesize"; Description = "Size of the local Gradle cache"; Usage = "gradlesize"; Deps = "" }
-        [pscustomobject]@{ Category = "java"; Name = "jarinfo"; Description = "Inspect a jar manifest and contents"; Usage = "jarinfo <path-to-jar>"; Deps = "jar" }
-        [pscustomobject]@{ Category = "java"; Name = "javaver"; Description = "Fuzzy-pick and switch JAVA_HOME"; Usage = "javaver"; Deps = "fzf,jenv" }
+        [pscustomobject]@{ Category = "java"; Name = "jarinfo"; Description = "Inspect a jar manifest and contents"; Usage = "jarinfo <path-to-jar>"; Deps = "unzip" }
+        [pscustomobject]@{ Category = "java"; Name = "javaver"; Description = "Fuzzy-pick and switch JAVA_HOME"; Usage = "javaver"; Deps = "fzf,jenv or sdkman" }
         [pscustomobject]@{ Category = "java"; Name = "mvntree"; Description = "Maven dependency tree"; Usage = "mvntree"; Deps = "mvn" }
         [pscustomobject]@{ Category = "db"; Name = "pgc"; Description = "Connect to Postgres (PG* env vars)"; Usage = "pgc"; Deps = "psql" }
         [pscustomobject]@{ Category = "db"; Name = "myc"; Description = "Connect to MySQL (MYSQL_* env vars)"; Usage = "myc"; Deps = "mysql" }
         [pscustomobject]@{ Category = "db"; Name = "redisc"; Description = "Connect to Redis (REDIS_* env vars)"; Usage = "redisc"; Deps = "redis-cli" }
         [pscustomobject]@{ Category = "db"; Name = "pgdump"; Description = "Dump a Postgres database to a .sql file"; Usage = "pgdump <database>"; Deps = "pg_dump" }
         [pscustomobject]@{ Category = "db"; Name = "dbforward"; Description = "Port-forward to a picked k8s service"; Usage = "dbforward <local-port> <remote-port>"; Deps = "fzf,kubectl" }
-        [pscustomobject]@{ Category = "dev"; Name = "serve"; Description = "Serve the current directory over HTTP"; Usage = "serve [port]"; Deps = "python or npx" }
+        [pscustomobject]@{ Category = "dev"; Name = "serve"; Description = "Serve the current directory over HTTP"; Usage = "serve [port]"; Deps = "python3 or npx" }
         [pscustomobject]@{ Category = "dev"; Name = "todogrep"; Description = "Find TODO/FIXME/HACK/XXX comments"; Usage = "todogrep [dir]"; Deps = "" }
-        [pscustomobject]@{ Category = "dev"; Name = "basec"; Description = "Convert a number between bases"; Usage = "basec <number>"; Deps = "" }
+        [pscustomobject]@{ Category = "dev"; Name = "basec"; Description = "Convert a number between bases"; Usage = "basec <number>"; Deps = "bc" }
         [pscustomobject]@{ Category = "dev"; Name = "colorconv"; Description = "Convert hex color to RGB or RGB to hex"; Usage = "colorconv <#rrggbb | r g b>"; Deps = "" }
         [pscustomobject]@{ Category = "dev"; Name = "tunnel"; Description = "Open an ngrok tunnel to a local port"; Usage = "tunnel <port>"; Deps = "ngrok" }
-        [pscustomobject]@{ Category = "dev"; Name = "bench"; Description = "Time N runs of a command"; Usage = "bench <runs> {command}"; Deps = "" }
+        [pscustomobject]@{ Category = "dev"; Name = "bench"; Description = "Time N runs of a command"; Usage = "bench <runs> <command...>"; Deps = "bc" }
         [pscustomobject]@{ Category = "dev"; Name = "diffdir"; Description = "Recursively diff two directories"; Usage = "diffdir <dir-a> <dir-b>"; Deps = "" }
         [pscustomobject]@{ Category = "dev"; Name = "openat"; Description = "Open editor at a file and line"; Usage = "openat <file>[:<line>]"; Deps = "" }
         [pscustomobject]@{ Category = "dev"; Name = "worktree"; Description = "Fuzzy-manage git worktrees"; Usage = "worktree <add|switch|remove>"; Deps = "fzf" }
@@ -3825,8 +3825,8 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "go"; Name = "goclean"; Description = "gofmt, vet, and mod tidy"; Usage = "goclean"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "goupdate"; Description = "Upgrade Go module dependencies"; Usage = "goupdate"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "gobench"; Description = "Run Go benchmarks with memory stats"; Usage = "gobench [pattern]"; Deps = "" }
-        [pscustomobject]@{ Category = "go"; Name = "gonew"; Description = "Scaffold a new Go module"; Usage = "gonew <module-path> [dir]"; Deps = "" }
-        [pscustomobject]@{ Category = "go"; Name = "gowatch"; Description = "Re-run go tests on file change"; Usage = "gowatch [./...]"; Deps = "watchexec" }
+        [pscustomobject]@{ Category = "go"; Name = "gonew"; Description = "Scaffold a minimal Go module"; Usage = "gonew <module-path>"; Deps = "" }
+        [pscustomobject]@{ Category = "go"; Name = "gowatch"; Description = "Re-run Go tests on save"; Usage = "gowatch"; Deps = "entr" }
         [pscustomobject]@{ Category = "go"; Name = "gorace"; Description = "Run Go tests with the race detector"; Usage = "gorace [./...]"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "gobuild"; Description = "Build a Go binary from the current module"; Usage = "gobuild [output]"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "goxbuild"; Description = "Cross-compile a Go binary"; Usage = "goxbuild <GOOS> <GOARCH> [output]"; Deps = "" }
@@ -3837,9 +3837,9 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "go"; Name = "gotest"; Description = "Run go test -v"; Usage = "gotest [./...]"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "gomod-name"; Description = "Print the module name from go.mod"; Usage = "gomod-name"; Deps = "" }
         [pscustomobject]@{ Category = "go"; Name = "govscan"; Description = "Scan dependencies for vulnerabilities"; Usage = "govscan"; Deps = "govulncheck" }
-        [pscustomobject]@{ Category = "go"; Name = "goimpl"; Description = "Show go doc for a type"; Usage = "goimpl <TypeName>"; Deps = "" }
-        [pscustomobject]@{ Category = "node"; Name = "npmclean"; Description = "Delete node_modules and reinstall (npm/yarn/pnpm)"; Usage = "npmclean"; Deps = "" }
-        [pscustomobject]@{ Category = "node"; Name = "npmscripts"; Description = "List package.json scripts"; Usage = "npmscripts"; Deps = "" }
+        [pscustomobject]@{ Category = "go"; Name = "goimpl"; Description = "Show go doc (or guru implements) for a type"; Usage = "goimpl <TypeName>"; Deps = "" }
+        [pscustomobject]@{ Category = "node"; Name = "npmclean"; Description = "Delete node_modules + lockfile and reinstall (npm/yarn/pnpm)"; Usage = "npmclean"; Deps = "" }
+        [pscustomobject]@{ Category = "node"; Name = "npmscripts"; Description = "List package.json scripts"; Usage = "npmscripts"; Deps = "jq" }
         [pscustomobject]@{ Category = "node"; Name = "npmoutdated"; Description = "Show outdated npm dependencies"; Usage = "npmoutdated"; Deps = "" }
         [pscustomobject]@{ Category = "node"; Name = "npmsize"; Description = "Size of node_modules"; Usage = "npmsize"; Deps = "" }
         [pscustomobject]@{ Category = "node"; Name = "nodeversion"; Description = "Node.js, npm, yarn, and pnpm versions"; Usage = "nodeversion"; Deps = "" }
@@ -3852,15 +3852,15 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "node"; Name = "npmaudit"; Description = "Run npm audit"; Usage = "npmaudit"; Deps = "" }
         [pscustomobject]@{ Category = "node"; Name = "nodeinfo"; Description = "Summary of the current Node project"; Usage = "nodeinfo"; Deps = "" }
         [pscustomobject]@{ Category = "node"; Name = "npmdedup"; Description = "Deduplicate the npm dependency tree"; Usage = "npmdedup"; Deps = "" }
-        [pscustomobject]@{ Category = "node"; Name = "npmwatch"; Description = "Watch files and re-run an npm script"; Usage = "npmwatch [script]"; Deps = "nodemon,watchexec" }
-        [pscustomobject]@{ Category = "python"; Name = "venvcreate"; Description = "Create and activate .\venv"; Usage = "venvcreate"; Deps = "" }
+        [pscustomobject]@{ Category = "node"; Name = "npmwatch"; Description = "Watch files and re-run an npm script"; Usage = "npmwatch [script]"; Deps = "nodemon,entr" }
+        [pscustomobject]@{ Category = "python"; Name = "venvcreate"; Description = "Create and activate ./venv"; Usage = "venvcreate"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pyclean"; Description = "Remove __pycache__ and .pyc files"; Usage = "pyclean"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pyfreeze"; Description = "Write requirements.txt from pip freeze"; Usage = "pyfreeze"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pipinstall"; Description = "pip install -r requirements.txt"; Usage = "pipinstall"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pyversion"; Description = "Python/pip versions and active venv"; Usage = "pyversion"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pycheck"; Description = "Lint with ruff/flake8 and type-check with mypy"; Usage = "pycheck [path]"; Deps = "ruff,flake8,mypy" }
         [pscustomobject]@{ Category = "python"; Name = "pytest-run"; Description = "Run pytest -v"; Usage = "pytest-run [args...]"; Deps = "pytest" }
-        [pscustomobject]@{ Category = "python"; Name = "pywatch"; Description = "Watch .py files and re-run pytest"; Usage = "pywatch [test-path]"; Deps = "watchexec" }
+        [pscustomobject]@{ Category = "python"; Name = "pywatch"; Description = "Watch .py files and re-run pytest"; Usage = "pywatch [test-path]"; Deps = "entr,watchexec" }
         [pscustomobject]@{ Category = "python"; Name = "pydeps"; Description = "List installed pip packages"; Usage = "pydeps"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pyupgrade"; Description = "Upgrade packages from requirements.txt"; Usage = "pyupgrade"; Deps = "" }
         [pscustomobject]@{ Category = "python"; Name = "pyrequirements-diff"; Description = "Diff pip freeze against requirements.txt"; Usage = "pyrequirements-diff"; Deps = "" }
@@ -3871,23 +3871,23 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "net"; Name = "localip"; Description = "Local network IP address"; Usage = "localip"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "killport"; Description = "Kill whatever is listening on a port"; Usage = "killport <port> [port ...]"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "portwho"; Description = "Process listening on a TCP port"; Usage = "portwho <port>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "certcheck"; Description = "TLS certificate expiry for a domain"; Usage = "certcheck <domain>"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "dnscheck"; Description = "A, CNAME, and MX records"; Usage = "dnscheck <domain>"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "httpstatus"; Description = "HTTP status code for a URL"; Usage = "httpstatus <url>"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "apihit"; Description = "GET a URL, pretty-print JSON, show timing"; Usage = "apihit <url>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "apihit"; Description = "GET a URL, pretty-print JSON, show timing"; Usage = "apihit <url> [curl-args...]"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "flushdns"; Description = "Flush the local DNS cache"; Usage = "flushdns"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "weather"; Description = "Weather via wttr.in"; Usage = "weather [location]"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "tcpcheck"; Description = "TCP reachability check"; Usage = "tcpcheck <host> <port>"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "shorten"; Description = "Shorten a URL with is.gd"; Usage = "shorten <url>"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "pingcheck"; Description = "Five pings to a host"; Usage = "pingcheck <host>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "tlscheck"; Description = "Full TLS cert chain info for a domain"; Usage = "tlscheck <domain>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "portscan"; Description = "Scan a TCP port range (pure /dev/tcp)"; Usage = "portscan <host> <start> [end]"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "ipinfo"; Description = "IP geolocation and ASN via ipinfo.io"; Usage = "ipinfo [ip]"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "pingcheck"; Description = "Five pings with a short summary"; Usage = "pingcheck <host>"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "sshconfig"; Description = "Host entries from ~/.ssh/config"; Usage = "sshconfig"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "headers"; Description = "HTTP response headers"; Usage = "headers <url>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "proxy"; Description = "Toggle http(s)_proxy env vars"; Usage = "proxy <on [host:port]|off|status>"; Deps = "" }
         [pscustomobject]@{ Category = "net"; Name = "speed"; Description = "Internet speed test (speedtest-cli, fast, or curl fallback)"; Usage = "speed"; Deps = "speedtest-cli,fast" }
         [pscustomobject]@{ Category = "net"; Name = "sshcopy"; Description = "Copy SSH public key to a remote host"; Usage = "sshcopy <user@host> [identity-file]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "certcheck"; Description = "TLS certificate expiry for a host"; Usage = "certcheck <host> [port]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "tlscheck"; Description = "Full TLS certificate chain info"; Usage = "tlscheck <host> [port]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "portscan"; Description = "Scan a port range on a host"; Usage = "portscan <host> <start> [end]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "ipinfo"; Description = "IP geolocation and ASN via ipinfo.io"; Usage = "ipinfo [ip]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "proxy"; Description = "Toggle http(s)_proxy env vars"; Usage = "proxy <on [host:port]|off|status>"; Deps = "" }
         [pscustomobject]@{ Category = "security"; Name = "passgen"; Description = "Random base64 password"; Usage = "passgen [bytes]"; Deps = "" }
         [pscustomobject]@{ Category = "security"; Name = "pubkey"; Description = "Print SSH public keys"; Usage = "pubkey"; Deps = "" }
         [pscustomobject]@{ Category = "security"; Name = "genssh"; Description = "Generate an ed25519 SSH keypair"; Usage = "genssh <key-name> [email]"; Deps = "" }
@@ -3902,55 +3902,55 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "system"; Name = "mem"; Description = "Physical memory usage"; Usage = "mem"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "cpu"; Description = "Snapshot of CPU/process activity"; Usage = "cpu"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "pidtree"; Description = "Process tree for a PID"; Usage = "pidtree <pid>"; Deps = "" }
+        [pscustomobject]@{ Category = "system"; Name = "fkill"; Description = "Fuzzy-pick a process and kill it"; Usage = "fkill"; Deps = "fzf" }
         [pscustomobject]@{ Category = "system"; Name = "now"; Description = "Current date and time"; Usage = "now"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "timer"; Description = "Countdown timer"; Usage = "timer <seconds> [label]"; Deps = "" }
-        [pscustomobject]@{ Category = "system"; Name = "diskusage"; Description = "Disk usage summary"; Usage = "diskusage [path]"; Deps = "" }
+        [pscustomobject]@{ Category = "system"; Name = "diskusage"; Description = "Disk usage via ncdu or df/du"; Usage = "diskusage [path]"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "envdiff"; Description = "Diff two .env files by key"; Usage = "envdiff <file1> <file2>"; Deps = "" }
-        [pscustomobject]@{ Category = "system"; Name = "ports"; Description = "Listening TCP ports"; Usage = "ports"; Deps = "" }
+        [pscustomobject]@{ Category = "system"; Name = "ports"; Description = "Listening TCP/UDP ports"; Usage = "ports"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "sysinfo"; Description = "One-screen system summary"; Usage = "sysinfo"; Deps = "" }
-        [pscustomobject]@{ Category = "system"; Name = "fkill"; Description = "Fuzzy-pick a process and kill it"; Usage = "fkill"; Deps = "fzf" }
         [pscustomobject]@{ Category = "system"; Name = "openports"; Description = "Listening ports flagged by exposure"; Usage = "openports"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "cpuwatch"; Description = "Live CPU load monitor"; Usage = "cpuwatch [interval-seconds]"; Deps = "" }
         [pscustomobject]@{ Category = "system"; Name = "memwatch"; Description = "Live memory usage monitor"; Usage = "memwatch [interval-seconds]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "note"; Description = "Append or view notes in ~/notes"; Usage = "note <text|today|list|search <text>>"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "jsonpp"; Description = "Pretty-print a JSON file"; Usage = "jsonpp <file>"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "envload"; Description = "Load a .env file into the environment"; Usage = "envload [file]"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "jsonpp"; Description = "Pretty-print a JSON file"; Usage = "jsonpp <file>"; Deps = "jq" }
+        [pscustomobject]@{ Category = "prod"; Name = "envload"; Description = "Load a .env file into the shell"; Usage = "envload [file]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "ffind"; Description = "Find files by name or search contents"; Usage = "ffind <text> | ffind -f <filename>"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "cheat"; Description = "tldr or Get-Help for a command"; Usage = "cheat <command>"; Deps = "tldr" }
+        [pscustomobject]@{ Category = "prod"; Name = "cheat"; Description = "tldr or man for a command"; Usage = "cheat <command>"; Deps = "tldr" }
         [pscustomobject]@{ Category = "prod"; Name = "calc"; Description = "Command-line calculator"; Usage = "calc <expression>"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "qr"; Description = "QR code in the terminal"; Usage = "qr <text>"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "todo"; Description = "Append, list, or mark done entries in ~/todo.md"; Usage = "todo [text] | todo done <pattern>"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "todo"; Description = "Append or list entries in ~/todo.md"; Usage = "todo [text]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "mkproject"; Description = "Scaffold a project directory"; Usage = "mkproject <name> [go|node|python]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "epoch"; Description = "Unix epoch and human datetime"; Usage = "epoch [epoch|date]"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "diffjson"; Description = "Normalized diff of two JSON files"; Usage = "diffjson <file-a> <file-b>"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "diffjson"; Description = "Semantic diff of two JSON files"; Usage = "diffjson <file-a> <file-b>"; Deps = "jq" }
         [pscustomobject]@{ Category = "prod"; Name = "retry"; Description = "Retry a command with exponential backoff"; Usage = "retry <max-attempts> <command> [args...]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "hist"; Description = "Fuzzy-search shell history and paste selection"; Usage = "hist"; Deps = "fzf" }
         [pscustomobject]@{ Category = "prod"; Name = "mktemplate"; Description = "Create project from a user template"; Usage = "mktemplate <template> <project>"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "envswitch"; Description = "Load a named env profile"; Usage = "envswitch [profile-name]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "alias-list"; Description = "List user-defined aliases in a neat table"; Usage = "alias-list [pattern]"; Deps = "" }
-        [pscustomobject]@{ Category = "jenkins"; Name = "jenk-crumb"; Description = "Jenkins CSRF crumb"; Usage = "jenk-crumb"; Deps = "" }
+        [pscustomobject]@{ Category = "jenkins"; Name = "jenk-crumb"; Description = "Jenkins CSRF crumb"; Usage = "jenk-crumb"; Deps = "jq" }
         [pscustomobject]@{ Category = "jenkins"; Name = "jenk-build"; Description = "Trigger a Jenkins job build"; Usage = "jenk-build <job-name>"; Deps = "" }
         [pscustomobject]@{ Category = "jenkins"; Name = "jenk-logs"; Description = "Console log of the last Jenkins build"; Usage = "jenk-logs <job-name>"; Deps = "" }
-        [pscustomobject]@{ Category = "jenkins"; Name = "jenk-jobs"; Description = "List Jenkins job names"; Usage = "jenk-jobs"; Deps = "" }
+        [pscustomobject]@{ Category = "jenkins"; Name = "jenk-jobs"; Description = "List Jenkins job names"; Usage = "jenk-jobs"; Deps = "jq" }
         [pscustomobject]@{ Category = "meta"; Name = "sharmory"; Description = "Interactive catalog and dispatcher"; Usage = "sharmory [list|help|run|doctor]"; Deps = "" }
         [pscustomobject]@{ Category = "meta"; Name = "sharmory-doctor"; Description = "Environment health check"; Usage = "sharmory doctor"; Deps = "" }
         [pscustomobject]@{ Category = "meta"; Name = "sharmory-setup"; Description = "Install optional CLI tools (fzf, jq, ...)"; Usage = "sharmory-setup"; Deps = "" }
         [pscustomobject]@{ Category = "meta"; Name = "sharmory-bench"; Description = "Measure Sharmory source time in a clean shell"; Usage = "sharmory-bench [runs]"; Deps = "" }
         [pscustomobject]@{ Category = "meta"; Name = "sharmory-update"; Description = "Download the latest Sharmory from GitHub"; Usage = "sharmory-update"; Deps = "" }
-        [pscustomobject]@{ Category = "ai"; Name = "ai"; Description = "Prompt local Ollama or OpenAI/Gemini API"; Usage = "ai <prompt> | cat file | ai <prompt>"; Deps = "curl" }
-        [pscustomobject]@{ Category = "ai"; Name = "gcommit-ai"; Description = "Generate conventional commit message via AI"; Usage = "gcommit-ai"; Deps = "git" }
+        [pscustomobject]@{ Category = "ai"; Name = "ai"; Description = "Prompt local Ollama or OpenAI/Gemini API (supports pipes)"; Usage = "ai <prompt>"; Deps = "curl" }
+        [pscustomobject]@{ Category = "ai"; Name = "gcommit-ai"; Description = "Generate a conventional commit message from staged diff"; Usage = "gcommit-ai"; Deps = "git" }
         [pscustomobject]@{ Category = "ai"; Name = "gai"; Description = "Shortcut for gcommit-ai"; Usage = "gai"; Deps = "git" }
-        [pscustomobject]@{ Category = "ai"; Name = "ollamals"; Description = "List running Ollama models and VRAM"; Usage = "ollamals"; Deps = "" }
+        [pscustomobject]@{ Category = "ai"; Name = "ollamals"; Description = "List running Ollama models and VRAM usage"; Usage = "ollamals"; Deps = "" }
         [pscustomobject]@{ Category = "ai"; Name = "ollamastop"; Description = "Unload/stop a running Ollama model"; Usage = "ollamastop [model]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "corscheck"; Description = "Check CORS response headers for a URL"; Usage = "corscheck <url> [origin]"; Deps = "" }
-        [pscustomobject]@{ Category = "security"; Name = "jwtexpire"; Description = "Show time remaining for a JWT token"; Usage = "jwtexpire <token>"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "webhook-dump"; Description = "Spin up HTTP listener to dump webhooks"; Usage = "webhook-dump [port]"; Deps = "" }
-        [pscustomobject]@{ Category = "net"; Name = "killdev"; Description = "Kill common dev ports (3000, 5173, 8000, 8080)"; Usage = "killdev [extra-ports...]"; Deps = "" }
-        [pscustomobject]@{ Category = "dev"; Name = "devclean"; Description = "Clean heavy dev caches (node_modules, pycache)"; Usage = "devclean"; Deps = "" }
-        [pscustomobject]@{ Category = "dev"; Name = "findreplace"; Description = "Safe find and replace across text files"; Usage = "findreplace <find> <replace> [dir]"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "slugify"; Description = "Convert text to clean URL or branch slug"; Usage = "slugify <text>"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "codestats"; Description = "Line count statistics by file extension"; Usage = "codestats [dir]"; Deps = "" }
-        [pscustomobject]@{ Category = "prod"; Name = "pathclean"; Description = "Deduplicate and clean PATH directories"; Usage = "pathclean"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "corscheck"; Description = "Check CORS response headers for a URL"; Usage = "corscheck <url> [origin]"; Deps = "curl" }
+        [pscustomobject]@{ Category = "security"; Name = "jwtexpire"; Description = "Show human-readable time remaining for a JWT"; Usage = "jwtexpire <token>"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "webhook-dump"; Description = "Spin up a local HTTP listener to dump incoming webhooks"; Usage = "webhook-dump [port]"; Deps = "" }
+        [pscustomobject]@{ Category = "net"; Name = "killdev"; Description = "Kill common dev server ports (3000, 3001, 5173, 8000, 8080)"; Usage = "killdev [extra-ports...]"; Deps = "" }
+        [pscustomobject]@{ Category = "dev"; Name = "devclean"; Description = "Clean heavy dev caches (node_modules, pycache, docker, pkg)"; Usage = "devclean"; Deps = "" }
+        [pscustomobject]@{ Category = "dev"; Name = "findreplace"; Description = "Safe find and replace across text files with preview"; Usage = "findreplace <find> <replace> [dir]"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "slugify"; Description = "Convert text to a clean URL/branch slug"; Usage = "slugify <text>"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "codestats"; Description = "Line count statistics grouped by file extension"; Usage = "codestats [dir]"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "pathclean"; Description = "Deduplicate and clean non-existent directories from PATH"; Usage = "pathclean"; Deps = "" }
     )
 }
 
