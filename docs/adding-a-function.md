@@ -191,9 +191,9 @@ Each shell has its own smoke-test runner that mocks all external commands (no re
 
 | Test file | Tests |
 |---|---|
-| `test-sharmory.zsh` | Zsh implementation |
-| `test-sharmory.bash` | Bash implementation |
-| `test-sharmory.ps1` | PowerShell implementation |
+| `tests/test-sharmory.zsh` | Zsh implementation |
+| `tests/test-sharmory.bash` | Bash implementation |
+| `tests/test-sharmory.ps1` | PowerShell implementation |
 
 ### Test pattern (Zsh / Bash)
 
@@ -217,13 +217,17 @@ Each test runs in a subprocess inside a throwaway `$SANDBOX` temp directory. Moc
 
 ```bash
 # Zsh
-./test-sharmory.zsh
+./tests/test-sharmory.zsh
 
 # Bash
-bash test-sharmory.bash
+bash tests/test-sharmory.bash
 
 # PowerShell
-pwsh ./test-sharmory.ps1
+pwsh ./tests/test-sharmory.ps1
+
+# Parity, registry, and build freshness check
+python utils/build.py
+python utils/verify.py
 ```
 
 Exit code `0` means all tests passed or were skipped. Exit code `1` means at least one test failed.

@@ -117,7 +117,11 @@ def main() -> int:
     errors.extend(check_unalias(ROOT / "functions.bash", bash_funcs))
 
     # 5. Test coverage check (warn or error)
-    for test_file in ["test-sharmory.zsh", "test-sharmory.bash", "test-sharmory.ps1"]:
+    for test_file in [
+        "tests/test-sharmory.zsh",
+        "tests/test-sharmory.bash",
+        "tests/test-sharmory.ps1",
+    ]:
         warnings.extend(check_test_mentions(ROOT / test_file, reg_names))
 
     if warnings:

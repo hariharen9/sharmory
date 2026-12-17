@@ -17,7 +17,7 @@ emulate -L zsh
 setopt pipefail
 
 SCRIPT_DIR="${0:A:h}"
-FUNCTIONS_FILE="${1:-$SCRIPT_DIR/functions.zsh}"
+FUNCTIONS_FILE="${1:-$SCRIPT_DIR/../functions.zsh}"
 
 if [[ ! -f "$FUNCTIONS_FILE" ]]; then
     echo "Cannot find functions.zsh at: $FUNCTIONS_FILE"

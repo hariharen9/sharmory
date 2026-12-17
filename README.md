@@ -453,27 +453,27 @@ afterward whether the run passes or fails.
 **Zsh (macOS/Linux):**
 
 ```bash
-chmod +x test-sharmory.zsh
-./test-sharmory.zsh                          # tests functions.zsh in the same directory
-./test-sharmory.zsh path/to/functions.zsh    # or point at a specific file
+chmod +x tests/test-sharmory.zsh
+./tests/test-sharmory.zsh                          # tests functions.zsh in the parent directory
+./tests/test-sharmory.zsh path/to/functions.zsh    # or point at a specific file
 ```
 
 **Bash (macOS/Linux — requires Bash 4.0+):**
 
 ```bash
-chmod +x test-sharmory.bash
-./test-sharmory.bash                         # tests functions.bash in the same directory
-./test-sharmory.bash path/to/functions.bash  # or point at a specific file
+chmod +x tests/test-sharmory.bash
+./tests/test-sharmory.bash                         # tests functions.bash in the parent directory
+./tests/test-sharmory.bash path/to/functions.bash  # or point at a specific file
 ```
 
 > **macOS note:** The system `bash` is 3.2. Run the test with a modern Bash:
-> `brew install bash && /opt/homebrew/bin/bash test-sharmory.bash`
+> `brew install bash && /opt/homebrew/bin/bash tests/test-sharmory.bash`
 
 **Windows:**
 
 ```powershell
-.\test-sharmory.ps1
-.\test-sharmory.ps1 -FunctionsPath path\to\functions.ps1
+.\tests\test-sharmory.ps1
+.\tests\test-sharmory.ps1 -FunctionsPath path\to\functions.ps1
 ```
 
 Each run prints a PASS/FAIL/SKIP line per function and a summary count.
@@ -507,7 +507,8 @@ PRs adding new functions welcome. Keep the style consistent:
 - `Usage:` line printed when required args are missing
 - guard against missing optional dependencies rather than hard-failing
 - a one- or two-line comment above the function explaining what it does
-- new functions must be added to **all three files** (`functions.zsh`, `functions.bash`, `functions.ps1`) and the registry in each, with a matching test case in each test file
+- new functions should be added via `src/` (`src/zsh/`, `src/bash/`, `src/ps1/`, and `src/registry.json`), with matching tests in `tests/`
+- run `python utils/build.py` and `python utils/verify.py` before committing so the single-file root outputs (`functions.zsh`, `functions.bash`, `functions.ps1`) and `FUNCTIONS.md` stay in sync
 
 ## License
 

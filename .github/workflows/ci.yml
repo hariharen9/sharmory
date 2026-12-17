@@ -54,8 +54,8 @@ jobs:
 
       - name: Run Zsh Test Suite
         run: |
-          chmod +x test-sharmory.zsh
-          ./test-sharmory.zsh
+          chmod +x tests/test-sharmory.zsh
+          ./tests/test-sharmory.zsh
 
   test-bash:
     name: Test Bash on ${{ matrix.os }}
@@ -75,8 +75,8 @@ jobs:
 
       - name: Run Bash Test Suite
         run: |
-          chmod +x test-sharmory.bash
-          ./test-sharmory.bash
+          chmod +x tests/test-sharmory.bash
+          ./tests/test-sharmory.bash
 
   test-windows:
     name: Test PowerShell on Windows
@@ -89,9 +89,9 @@ jobs:
       - name: Run PowerShell Test Suite (Windows PowerShell 5.1)
         shell: powershell
         run: |
-          .\test-sharmory.ps1
+          .\tests\test-sharmory.ps1
 
       - name: Run PowerShell Test Suite (PowerShell Core 7+)
         shell: pwsh
         run: |
-          .\test-sharmory.ps1
+          .\tests\test-sharmory.ps1

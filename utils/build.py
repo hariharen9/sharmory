@@ -108,6 +108,25 @@ def build_target(
     return assembled.replace("\r\n", "\n")
 
 
+def format_functions_md(commands: list[dict[str, str]]) -> str:
+    lines = [
+        "# Sharmory — Function Reference",
+        "",
+        "All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.",
+        "",
+        "---",
+        "",
+        "| Function | Description | Usage |",
+        "|---|---|---|",
+    ]
+    for cmd in sorted(commands, key=lambda c: c["name"].lower()):
+        name = cmd["name"]
+        desc = cmd["description"].replace("|", "\\|")
+        usage = cmd["usage"].replace("|", "\\|")
+        lines.append(f"| `{name}` | {desc} | `{usage}` |")
+    return "\n".join(lines) + "\n"
+
+
 def sync_package_versions(version: str, check: bool) -> list[pathlib.Path]:
     changed: list[pathlib.Path] = []
 
@@ -179,6 +198,18 @@ def main() -> int:
                 out_path.write_text(rendered, encoding="utf-8", newline="\n")
 
     stale.extend(sync_package_versions(version, check=args.check))
+
+    func_md_path = ROOT / "FUNCTIONS.md"
+    func_md = format_functions_md(commands)
+    existing_md = (
+        func_md_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if func_md_path.is_file()
+        else ""
+    )
+    if existing_md != func_md:
+        stale.append(func_md_path)
+        if not args.check:
+            func_md_path.write_text(func_md, encoding="utf-8", newline="\n")
 
     if args.check:
         if stale:

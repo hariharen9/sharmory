@@ -19,7 +19,7 @@
 set -o pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
-FUNCTIONS_FILE="${1:-$SCRIPT_DIR/functions.bash}"
+FUNCTIONS_FILE="${1:-$SCRIPT_DIR/../functions.bash}"
 
 if [[ ! -f "$FUNCTIONS_FILE" ]]; then
     echo "Cannot find functions.bash at: $FUNCTIONS_FILE"

@@ -8,16 +8,16 @@ This document explains how Sharmory is structured, how its internal components f
 
 ```
 sharmory/
-├── functions.zsh       ← Zsh implementation + registry + orchestrator
-├── functions.bash      ← Bash 4 implementation (1-to-1 port)
-├── functions.ps1       ← PowerShell implementation
+├── src/                ← Modular per-category sources + src/registry.json
+├── utils/              ← build.py, verify.py, new_func.py, generate_changelog.py
+├── tests/              ← Sandboxed smoke test runners (zsh, bash, ps1)
+├── functions.zsh       ← Built single-file Zsh library
+├── functions.bash      ← Built single-file Bash 4+ library
+├── functions.ps1       ← Built single-file PowerShell library
 ├── install.sh          ← Unix installer (curl | bash)
 ├── install.ps1         ← Windows installer (irm | iex)
 ├── uninstall.sh        ← Unix uninstaller
 ├── uninstall.ps1       ← Windows uninstaller
-├── test-sharmory.zsh   ← Zsh smoke test runner
-├── test-sharmory.bash  ← Bash smoke test runner
-├── test-sharmory.ps1   ← PowerShell smoke test runner
 ├── package.json        ← npm package (sharmory-install CLI)
 ├── pyproject.toml      ← PyPI package (sharmory-install CLI)
 └── packaging/

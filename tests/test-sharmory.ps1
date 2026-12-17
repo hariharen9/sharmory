@@ -1,4 +1,4 @@
-﻿#requires -version 5.1
+#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -11,7 +11,7 @@
 #   .\test-sharmory.ps1 [-FunctionsPath path\to\functions.ps1]
 
 param(
-    [string]$FunctionsPath = (Join-Path $PSScriptRoot "functions.ps1")
+    [string]$FunctionsPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "functions.ps1")
 )
 
 $ErrorActionPreference = "Continue"
