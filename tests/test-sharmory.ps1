@@ -1,4 +1,4 @@
-#requires -version 5.1
+﻿#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -215,8 +215,27 @@ function Invoke-RestMethod {
     if ($Uri -like "*11434/api/tags*") { return [PSCustomObject]@{ models = @([PSCustomObject]@{ name = "llama3.2" }) } }
     if ($Uri -like "*11434/api/generate*") { return [PSCustomObject]@{ response = "mock ai response" } }
     if ($Uri -like "*11434/api/ps*") { return [PSCustomObject]@{ models = @([PSCustomObject]@{ name = "llama3.2"; size = 4000000000; size_vram = 4000000000; expires_at = "2026-10-18T00:00:00Z" }) } }
+    if ($Uri -like "*gitlab*/pipelines*") { return @([PSCustomObject]@{ id = 1; status = "success"; ref = "main"; web_url = "https://gitlab.com/mock/1" }) }
     return [PSCustomObject]@{ mock = "response" }
 }
+function aws {
+    switch ($args[0]) {
+        "sts"  { '{"Account":"123456789012"}' }
+        "s3"   { "2026-01-01 00:00:00 mock-bucket" }
+        "ec2"  { "i-0123456789abcdef0`trunning`tt3.micro" }
+        "logs" { "2026-01-01T00:00:00Z [mock] log line" }
+        default { Write-Host "[mock] aws $args" }
+    }
+}
+function terraform {
+    if ($args[0] -eq "workspace" -and $args[1] -eq "list") { "* default`n  staging" }
+    else { Write-Host "[mock] terraform $args" }
+}
+function rsync { Write-Host "[mock] rsync $args" }
+function scp { Write-Host "[mock] scp $args" }
+function Get-Service { param([string]$Name) [PSCustomObject]@{ Name = $Name; Status = "Running"; StartType = "Automatic" } }
+function Restart-Service { param([string]$Name) Write-Host "[mock] Restart-Service $Name" }
+function Get-WinEvent { param($LogName, $MaxEvents) @() }
 function Invoke-WebRequest {
     param([string]$Uri, [string]$Method, [switch]$UseBasicParsing, [string]$OutFile, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
     $content = '{"mock":"response"}'
@@ -899,6 +918,31 @@ Invoke-SharmoryTest "devclean" { devclean }
 Invoke-SharmoryTest "ai" {
     $out = ai "test prompt" | Out-String
 }
+
+Write-Host "-- DevOps Extras (AWS, Terraform, GitLab, System, Net) --"
+Invoke-SharmoryTest "gtag"         { gtag "v0.0.1-test" "test tag" }
+Invoke-SharmoryTest "syncdir"      { syncdir "." "$Sandbox\sync-dest" }
+Invoke-SharmoryTest "scpup"        { scpup "file1.txt" "user@mockhost:/tmp/file1.txt" }
+Invoke-SharmoryTest "svcstatus"    { svcstatus "mock-svc" }
+Invoke-SharmoryTest "svcrestart"   { svcrestart "mock-svc" }
+Invoke-SharmoryTest "jlogs"        { jlogs "mock-svc" }
+Invoke-SharmoryTest "gl-pipelines" { $env:GITLAB_TOKEN = "mock"; $env:GITLAB_PROJECT_ID = "1"; gl-pipelines }
+Invoke-SharmoryTest "gl-trigger"   { $env:GITLAB_TOKEN = "mock"; $env:GITLAB_PROJECT_ID = "1"; gl-trigger "main" }
+Invoke-SharmoryTest "awswho"       { awswho }
+Invoke-SharmoryTest "awsprofile"   { awsprofile "mockprof" }
+Invoke-SharmoryTest "s3ls"         { s3ls }
+Invoke-SharmoryTest "s3sync"       { s3sync "." "s3://mock-bucket/" }
+Invoke-SharmoryTest "ec2ls"        { ec2ls }
+Invoke-SharmoryTest "ec2start"     { ec2start "i-0123456789abcdef0" }
+Invoke-SharmoryTest "ec2stop"      { ec2stop "i-0123456789abcdef0" }
+Invoke-SharmoryTest "awslogs"      { awslogs "/aws/lambda/mock" }
+Invoke-SharmoryTest "tfi"          { tfi }
+Invoke-SharmoryTest "tfp"          { tfp }
+Invoke-SharmoryTest "tfa"          { tfa }
+Invoke-SharmoryTest "tfd"          { tfd }
+Invoke-SharmoryTest "tffmt"        { tffmt }
+Invoke-SharmoryTest "tfout"        { tfout }
+Invoke-SharmoryTest "tfws"         { tfws "staging" }
 
 
 #########################################################################

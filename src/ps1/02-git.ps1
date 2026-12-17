@@ -1,4 +1,4 @@
-#########################################################################
+﻿#########################################################################
 # 2. GIT
 #########################################################################
 
@@ -345,3 +345,15 @@ function gitarchive {
     Write-Host "Created: $out"
 }
 
+
+# Create an annotated git tag and push it to origin
+# Usage: gtag <tag> [message]
+function gtag {
+    param(
+        [Parameter(Mandatory)][string]$Tag,
+        [string]$Message
+    )
+    if (-not $Message) { $Message = "Release $Tag" }
+    git tag -a $Tag -m $Message
+    if ($LASTEXITCODE -eq 0) { git push origin $Tag }
+}

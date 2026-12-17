@@ -279,3 +279,34 @@ function proxy {
     }
 }
 
+
+# Sync a directory using rsync (or robocopy for local paths on Windows)
+# Usage: syncdir <src> <dest>
+function syncdir {
+    param(
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Destination
+    )
+    if (Get-Command rsync -ErrorAction SilentlyContinue) {
+        rsync -avz --progress $Source $Destination
+    } elseif ($Source -notmatch ':' -and $Destination -notmatch ':') {
+        robocopy $Source $Destination /MIR /Z /FFT /NP
+    } else {
+        Write-Host "[!] 'rsync' is required for remote sync. Install rsync or use scpup." -ForegroundColor Yellow
+    }
+}
+
+# Copy a file or directory to a remote host via scp
+# Usage: scpup <local-path> <user@host:remote-path>
+function scpup {
+    param(
+        [Parameter(Mandatory)][string]$LocalPath,
+        [Parameter(Mandatory)][string]$RemoteDest
+    )
+    if (-not (Test-SharmoryDependency scp)) { return }
+    if (Test-Path $LocalPath -PathType Container) {
+        scp -r $LocalPath $RemoteDest
+    } else {
+        scp $LocalPath $RemoteDest
+    }
+}

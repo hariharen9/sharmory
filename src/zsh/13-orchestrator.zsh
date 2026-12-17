@@ -52,7 +52,7 @@ Usage: sharmory [list|help|run|doctor|setup|bench] [args]
   sharmory setup              Install optional CLI tools (fzf, jq, eza, tldr)
   sharmory bench [n]          Source-time benchmark (default 10 runs)
 
-Categories: files git docker k8s go node python net security system prod jenkins ruby java db dev react cron api env ai meta
+Categories: files git docker k8s go node python net security system prod jenkins gitlab aws terraform ruby java db dev react cron api env ai meta
 EOF
 }
 

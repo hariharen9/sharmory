@@ -38,3 +38,35 @@ function jenk-jobs {
     $resp.jobs | Select-Object -ExpandProperty name
 }
 
+
+# List recent GitLab CI pipelines for a project
+# Requires $env:GITLAB_TOKEN (and $env:GITLAB_PROJECT_ID or pass [ProjectId])
+# Usage: gl-pipelines [project-id]
+function gl-pipelines {
+    param([string]$ProjectId = $env:GITLAB_PROJECT_ID)
+    $base = if ($env:GITLAB_URL) { $env:GITLAB_URL } else { "https://gitlab.com" }
+    if (-not $env:GITLAB_TOKEN -or -not $ProjectId) {
+        Write-Host "Usage: gl-pipelines [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return
+    }
+    $headers = @{ "PRIVATE-TOKEN" = $env:GITLAB_TOKEN }
+    $pipes = Invoke-RestMethod -Uri "$base/api/v4/projects/$ProjectId/pipelines?per_page=10" -Headers $headers
+    $pipes | Select-Object id, status, ref, web_url | Format-Table -AutoSize
+}
+
+# Trigger a GitLab CI pipeline on a branch/ref
+# Requires $env:GITLAB_TOKEN (and $env:GITLAB_PROJECT_ID or pass [ProjectId])
+# Usage: gl-trigger <ref> [project-id]
+function gl-trigger {
+    param(
+        [Parameter(Mandatory)][string]$Ref,
+        [string]$ProjectId = $env:GITLAB_PROJECT_ID
+    )
+    $base = if ($env:GITLAB_URL) { $env:GITLAB_URL } else { "https://gitlab.com" }
+    if (-not $env:GITLAB_TOKEN -or -not $ProjectId) {
+        Write-Host "Usage: gl-trigger <ref> [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return
+    }
+    $headers = @{ "PRIVATE-TOKEN" = $env:GITLAB_TOKEN }
+    Invoke-RestMethod -Method Post -Uri "$base/api/v4/projects/$ProjectId/pipeline?ref=$Ref" -Headers $headers
+}

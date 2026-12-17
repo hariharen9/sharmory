@@ -361,8 +361,31 @@ exit 0
 EOF
 done
 
+# --- aws / terraform / devops mocks ---
+cat > "$MOCKBIN/aws" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+    sts)        echo '{"Account":"123456789012","Arn":"arn:aws:iam::123456789012:user/mock"}' ;;
+    s3)         echo "2026-01-01 00:00:00 mock-bucket" ;;
+    ec2)        echo "i-0123456789abcdef0	running	t3.micro	10.0.0.1	1.2.3.4	mock-ec2" ;;
+    logs)       echo "2026-01-01T00:00:00Z [mock] log line" ;;
+    *)          echo "[mock] aws $*" ;;
+esac
+exit 0
+EOF
+
+cat > "$MOCKBIN/terraform" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == "workspace" && "$2" == "list" ]]; then
+    printf "* default\n  staging\n"
+else
+    echo "[mock] terraform $*"
+fi
+exit 0
+EOF
+
 # --- generic silent no-ops: clipboard tools, media/app launchers, system tools ---
-for cmd in afplay xdg-open open killall dscacheutil systemd-resolve pbcopy xclip wl-copy 7z unrar tldr; do
+for cmd in afplay xdg-open open killall dscacheutil systemd-resolve pbcopy xclip wl-copy 7z unrar tldr rsync scp systemctl journalctl launchctl log; do
 cat > "$MOCKBIN/$cmd" <<EOF
 #!/usr/bin/env bash
 cat >/dev/null 2>&1
@@ -1074,6 +1097,34 @@ run  "ollamals"           "ollamals"
 run  "ollamastop"         "ollamastop test-model"
 run  "devclean"           "printf 'n\nn\nn\n' | devclean; true"
 run  "ai"                 "ai 'test' || true"
+
+#########################################################################
+# 12k. AWS, TERRAFORM, GITLAB & DEVOPS EXTRAS
+#########################################################################
+section "DevOps Extras (AWS, Terraform, GitLab, System, Net)"
+run  "gtag"         "gtag v0.0.1-test 'test tag'"
+run  "syncdir"      "syncdir . /tmp/sharmory-sync-test; true"
+run  "scpup"        "scpup file1.txt user@mockhost:/tmp/file1.txt"
+run  "svcstatus"    "svcstatus mock-svc; true"
+run  "svcrestart"   "svcrestart mock-svc; true"
+run  "jlogs"        "jlogs mock-svc; true"
+run  "gl-pipelines" "GITLAB_TOKEN=mock GITLAB_PROJECT_ID=1 gl-pipelines; true"
+run  "gl-trigger"   "GITLAB_TOKEN=mock GITLAB_PROJECT_ID=1 gl-trigger main"
+run  "awswho"       "awswho"
+run  "awsprofile"   "mkdir -p \"\$HOME/.aws\" && printf '[profile mockprof]\nregion=us-east-1\n' > \"\$HOME/.aws/config\" && awsprofile mockprof | grep -q 'AWS_PROFILE=mockprof'"
+run  "s3ls"         "s3ls"
+run  "s3sync"       "s3sync . s3://mock-bucket/"
+run  "ec2ls"        "ec2ls"
+run  "ec2start"     "ec2start i-0123456789abcdef0"
+run  "ec2stop"      "ec2stop i-0123456789abcdef0"
+run  "awslogs"      "awslogs /aws/lambda/mock"
+run  "tfi"          "tfi"
+run  "tfp"          "tfp"
+run  "tfa"          "tfa"
+run  "tfd"          "tfd"
+run  "tffmt"        "tffmt"
+run  "tfout"        "tfout"
+run  "tfws"         "tfws staging"
 
 #########################################################################
 # 13. ORCHESTRATOR

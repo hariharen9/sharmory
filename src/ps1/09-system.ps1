@@ -1,4 +1,4 @@
-#########################################################################
+﻿#########################################################################
 # 9. SYSTEM & PROCESS
 #########################################################################
 
@@ -196,3 +196,26 @@ function memwatch {
     }
 }
 
+
+# Check status of a Windows service
+# Usage: svcstatus <service>
+function svcstatus {
+    param([Parameter(Mandatory)][string]$ServiceName)
+    Get-Service -Name $ServiceName -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize
+}
+
+# Restart a Windows service
+# Usage: svcrestart <service>
+function svcrestart {
+    param([Parameter(Mandatory)][string]$ServiceName)
+    Restart-Service -Name $ServiceName
+}
+
+# Show recent Windows Event Log entries for a log/source
+# Usage: jlogs <log-or-provider>
+function jlogs {
+    param([Parameter(Mandatory)][string]$Source)
+    Get-WinEvent -LogName Application -MaxEvents 25 -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProviderName -like "*$Source*" } |
+        Format-Table TimeCreated, LevelDisplayName, Message -AutoSize
+}

@@ -83,7 +83,7 @@ def build_target(
     if not parts:
         raise RuntimeError(f"No .{ext} source files found in {part_dir}")
 
-    assembled = "".join(p.read_text(encoding="utf-8") for p in parts)
+    assembled = "".join(p.read_text(encoding="utf-8-sig") for p in parts)
     assembled = assembled.replace("{{SHARMORY_VERSION}}", version)
 
     if not is_ps:

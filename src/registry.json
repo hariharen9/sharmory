@@ -1813,6 +1813,167 @@
       "description": "Deduplicate and clean non-existent directories from PATH",
       "usage": "pathclean",
       "deps": ""
+    },
+    {
+      "category": "git",
+      "name": "gtag",
+      "description": "Create an annotated git tag and push to origin",
+      "usage": "gtag <tag> [message]",
+      "deps": "git"
+    },
+    {
+      "category": "net",
+      "name": "syncdir",
+      "description": "Sync directories with rsync -avz --progress",
+      "usage": "syncdir <src> <dest>",
+      "deps": "rsync"
+    },
+    {
+      "category": "net",
+      "name": "scpup",
+      "description": "Copy a file or directory to a remote host via scp",
+      "usage": "scpup <local-path> <user@host:remote-path>",
+      "deps": "scp"
+    },
+    {
+      "category": "system",
+      "name": "svcstatus",
+      "description": "Check status of a system service",
+      "usage": "svcstatus <service>",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "svcrestart",
+      "description": "Restart a system service",
+      "usage": "svcrestart <service>",
+      "deps": ""
+    },
+    {
+      "category": "system",
+      "name": "jlogs",
+      "description": "Follow logs for a system service",
+      "usage": "jlogs <service>",
+      "deps": ""
+    },
+    {
+      "category": "gitlab",
+      "name": "gl-pipelines",
+      "description": "List recent GitLab CI pipelines for a project",
+      "usage": "gl-pipelines [project-id]",
+      "deps": "curl,jq"
+    },
+    {
+      "category": "gitlab",
+      "name": "gl-trigger",
+      "description": "Trigger a GitLab CI pipeline on a branch/ref",
+      "usage": "gl-trigger <ref> [project-id]",
+      "deps": "curl"
+    },
+    {
+      "category": "aws",
+      "name": "awswho",
+      "description": "Show current AWS caller identity and active profile",
+      "usage": "awswho",
+      "deps": "aws"
+    },
+    {
+      "category": "aws",
+      "name": "awsprofile",
+      "description": "Switch or list AWS_PROFILE from ~/.aws/config",
+      "usage": "awsprofile [profile]",
+      "deps": "fzf"
+    },
+    {
+      "category": "aws",
+      "name": "s3ls",
+      "description": "List S3 buckets or objects under an S3 path",
+      "usage": "s3ls [s3://bucket/prefix]",
+      "deps": "aws"
+    },
+    {
+      "category": "aws",
+      "name": "s3sync",
+      "description": "Sync a local directory with an S3 bucket",
+      "usage": "s3sync <src> <dest>",
+      "deps": "aws"
+    },
+    {
+      "category": "aws",
+      "name": "ec2ls",
+      "description": "List EC2 instances in a compact table",
+      "usage": "ec2ls",
+      "deps": "aws"
+    },
+    {
+      "category": "aws",
+      "name": "ec2start",
+      "description": "Start EC2 instance(s) by ID or fzf picker",
+      "usage": "ec2start [instance-id...]",
+      "deps": "aws,fzf"
+    },
+    {
+      "category": "aws",
+      "name": "ec2stop",
+      "description": "Stop EC2 instance(s) by ID or fzf picker",
+      "usage": "ec2stop [instance-id...]",
+      "deps": "aws,fzf"
+    },
+    {
+      "category": "aws",
+      "name": "awslogs",
+      "description": "Follow CloudWatch logs for a log group",
+      "usage": "awslogs <log-group>",
+      "deps": "aws"
+    },
+    {
+      "category": "terraform",
+      "name": "tfi",
+      "description": "Initialize a Terraform working directory",
+      "usage": "tfi [args...]",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tfp",
+      "description": "Preview Terraform execution plan",
+      "usage": "tfp [args...]",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tfa",
+      "description": "Apply Terraform changes",
+      "usage": "tfa [args...]",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tfd",
+      "description": "Destroy Terraform-managed infrastructure",
+      "usage": "tfd [args...]",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tffmt",
+      "description": "Recursively format and validate Terraform config",
+      "usage": "tffmt",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tfout",
+      "description": "Print Terraform output values",
+      "usage": "tfout [name]",
+      "deps": "terraform"
+    },
+    {
+      "category": "terraform",
+      "name": "tfws",
+      "description": "Switch Terraform workspace (or fuzzy-pick with fzf)",
+      "usage": "tfws [workspace]",
+      "deps": "terraform,fzf"
     }
   ]
 }

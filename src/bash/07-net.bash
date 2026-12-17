@@ -295,3 +295,29 @@ proxy() {
     esac
 }
 
+
+# Sync a local or remote directory with rsync -avz --progress
+# Usage: syncdir <src> <dest>
+syncdir() {
+    if [[ -z "$1" || -z "$2" ]]; then
+        echo "Usage: syncdir <src> <dest>"
+        return 1
+    fi
+    _sharmory_need rsync || return 1
+    rsync -avz --progress "$1" "$2"
+}
+
+# Copy a file or directory to a remote host via scp
+# Usage: scpup <local-path> <user@host:remote-path>
+scpup() {
+    if [[ -z "$1" || -z "$2" ]]; then
+        echo "Usage: scpup <local-path> <user@host:remote-path>"
+        return 1
+    fi
+    _sharmory_need scp || return 1
+    if [[ -d "$1" ]]; then
+        scp -r "$1" "$2"
+    else
+        scp "$1" "$2"
+    fi
+}

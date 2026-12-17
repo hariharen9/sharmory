@@ -31,27 +31,30 @@ unalias -- \
     swap trash lst catn gitundo branchclean branchage gitlog-today gacp gclone \
     gwip gunwip gitprune gswitch prdiff gitcontributors gitsize gitconflicts gitignore gstash \
     grebase gopen gpr gitbranch-rename gitlog-graph gcleanup grecentbranch gcamend gdiffstage greview \
-    gstats gitarchive dockernuke dockerclean-images dclean dockerlogs dsh dockersizes dimages k8sctx \
-    klogs kexec ktop kevents denv dbuild kns kdesc kport dstats \
-    dcup dcdown dhealth dvols dports krestart kscale kdel ksecret kcp \
-    gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver mvntree pgc \
-    myc redisc pgdump dbforward serve todogrep basec colorconv tunnel bench \
-    diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean reactcomp viteenv \
-    vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext apiwatch apimock \
-    apidiff curltime openapipp envgen envrequire envexport envmask envsync covreport gomodwhy \
-    goclean goupdate gobench gonew gowatch gorace gobuild goxbuild gocover-func goenv \
-    golist goversion gotest gomod-name govscan goimpl npmclean npmscripts npmoutdated npmsize \
-    nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit nodeinfo npmdedup \
-    npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run pywatch pydeps \
-    pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport portwho certcheck \
-    dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck portscan ipinfo \
-    pingcheck sshconfig headers proxy passgen pubkey genssh b64e b64d urlencode \
-    urldecode hashfile genuuid jwtdecode dotenv-check mem cpu pidtree fkill now \
-    timer diskusage envdiff ports sysinfo cpuwatch memwatch note jsonpp envload \
-    ffind todo mkproject epoch diffjson retry cheat calc qr hist \
-    mktemplate envswitch openports speed sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs \
-    sharmory-update ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev \
-    devclean findreplace slugify codestats pathclean sharmory-doctor sharmory-setup sharmory-bench sharmory \
+    gstats gitarchive gtag dockernuke dockerclean-images dclean dockerlogs dsh dockersizes dimages \
+    k8sctx klogs kexec ktop kevents denv dbuild kns kdesc kport \
+    dstats dcup dcdown dhealth dvols dports krestart kscale kdel ksecret \
+    kcp gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver mvntree \
+    pgc myc redisc pgdump dbforward serve todogrep basec colorconv tunnel \
+    bench diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean reactcomp \
+    viteenv vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext apiwatch \
+    apimock apidiff curltime openapipp envgen envrequire envexport envmask envsync covreport \
+    gomodwhy goclean goupdate gobench gonew gowatch gorace gobuild goxbuild gocover-func \
+    goenv golist goversion gotest gomod-name govscan goimpl npmclean npmscripts npmoutdated \
+    npmsize nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit nodeinfo \
+    npmdedup npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run pywatch \
+    pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport portwho \
+    certcheck dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck portscan \
+    ipinfo pingcheck sshconfig headers proxy syncdir scpup passgen pubkey genssh \
+    b64e b64d urlencode urldecode hashfile genuuid jwtdecode dotenv-check mem cpu \
+    pidtree fkill now timer diskusage envdiff ports sysinfo cpuwatch memwatch \
+    svcstatus svcrestart jlogs note jsonpp envload ffind todo mkproject epoch \
+    diffjson retry cheat calc qr hist mktemplate envswitch openports speed \
+    sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs gl-pipelines gl-trigger sharmory-update ai \
+    gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev devclean findreplace \
+    slugify codestats pathclean awswho awsprofile s3ls s3sync ec2ls ec2start ec2stop \
+    awslogs tfi tfp tfa tfd tffmt tfout tfws sharmory-doctor sharmory-setup \
+    sharmory-bench sharmory \
     2>/dev/null; true
 
 # Current version — bump this on every release
@@ -895,6 +898,18 @@ gitarchive() {
     echo "Created: $out"
 }
 
+
+# Create an annotated git tag and push it to origin
+# Usage: gtag <tag> [message]
+gtag() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: gtag <tag> [message]"
+        return 1
+    fi
+    local tag="$1"
+    local msg="${2:-Release $tag}"
+    git tag -a "$tag" -m "$msg" && git push origin "$tag"
+}
 #########################################################################
 # 3. DOCKER & KUBERNETES
 #########################################################################
@@ -2722,6 +2737,32 @@ proxy() {
     esac
 }
 
+
+# Sync a local or remote directory with rsync -avz --progress
+# Usage: syncdir <src> <dest>
+syncdir() {
+    if [[ -z "$1" || -z "$2" ]]; then
+        echo "Usage: syncdir <src> <dest>"
+        return 1
+    fi
+    _sharmory_need rsync || return 1
+    rsync -avz --progress "$1" "$2"
+}
+
+# Copy a file or directory to a remote host via scp
+# Usage: scpup <local-path> <user@host:remote-path>
+scpup() {
+    if [[ -z "$1" || -z "$2" ]]; then
+        echo "Usage: scpup <local-path> <user@host:remote-path>"
+        return 1
+    fi
+    _sharmory_need scp || return 1
+    if [[ -d "$1" ]]; then
+        scp -r "$1" "$2"
+    else
+        scp "$1" "$2"
+    fi
+}
 #########################################################################
 # 8. SECURITY & ENCODING
 #########################################################################
@@ -3144,6 +3185,68 @@ memwatch() {
     done
 }
 
+
+# Check status of a system service (systemctl on Linux, launchctl on macOS)
+# Usage: svcstatus <service>
+svcstatus() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: svcstatus <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need systemctl || return 1
+        systemctl status "$1" --no-pager
+    elif [[ "$os" == "macos" ]]; then
+        launchctl list | grep -i "$1" || echo "Service '$1' not found in launchctl."
+    else
+        echo "Unsupported OS for svcstatus."
+        return 1
+    fi
+}
+
+# Restart a system service (systemctl on Linux, launchctl on macOS)
+# Usage: svcrestart <service>
+svcrestart() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: svcrestart <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need systemctl || return 1
+        sudo systemctl restart "$1"
+    elif [[ "$os" == "macos" ]]; then
+        if command -v brew &>/dev/null; then
+            brew services restart "$1"
+        else
+            echo "Use 'launchctl kickstart' or 'brew services restart $1'."
+            return 1
+        fi
+    else
+        echo "Unsupported OS for svcrestart."
+        return 1
+    fi
+}
+
+# Follow logs for a system service (journalctl on Linux, log stream on macOS)
+# Usage: jlogs <service>
+jlogs() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: jlogs <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need journalctl || return 1
+        journalctl -u "$1" -f
+    elif [[ "$os" == "macos" ]]; then
+        log stream --predicate "process == \"$1\"" --style compact
+    else
+        echo "Unsupported OS for jlogs."
+        return 1
+    fi
+}
 #########################################################################
 # 10. PRODUCTIVITY & MISC
 #########################################################################
@@ -3724,6 +3827,37 @@ jenk-jobs() {
         "$JENKINS_URL/api/json" | jq -r '.jobs[].name'
 }
 
+
+# List recent GitLab CI pipelines for a project
+# Requires GITLAB_TOKEN (and GITLAB_PROJECT_ID or pass [project-id])
+# Usage: gl-pipelines [project-id]
+gl-pipelines() {
+    local pid="${1:-$GITLAB_PROJECT_ID}"
+    local base="${GITLAB_URL:-https://gitlab.com}"
+    if [[ -z "$GITLAB_TOKEN" || -z "$pid" ]]; then
+        echo "Usage: gl-pipelines [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return 1
+    fi
+    _sharmory_need jq || return 1
+    curl -fsSL -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "${base}/api/v4/projects/${pid}/pipelines?per_page=10" | \
+        jq -r '.[] | "\(.id)\t\(.status)\t\(.ref)\t\(.web_url)"'
+}
+
+# Trigger a GitLab CI pipeline on a branch/ref
+# Requires GITLAB_TOKEN (and GITLAB_PROJECT_ID or pass [project-id])
+# Usage: gl-trigger <ref> [project-id]
+gl-trigger() {
+    local ref="$1"
+    local pid="${2:-$GITLAB_PROJECT_ID}"
+    local base="${GITLAB_URL:-https://gitlab.com}"
+    if [[ -z "$ref" || -z "$GITLAB_TOKEN" || -z "$pid" ]]; then
+        echo "Usage: gl-trigger <ref> [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return 1
+    fi
+    curl -fsSL -X POST -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "${base}/api/v4/projects/${pid}/pipeline?ref=${ref}"
+}
 #########################################################################
 # 12. SHARMORY MANAGEMENT
 #########################################################################
@@ -4141,6 +4275,184 @@ pathclean() {
 }
 
 #########################################################################
+# 12a. AWS CLI
+#########################################################################
+
+# Show current AWS caller identity and active profile
+# Usage: awswho
+awswho() {
+    _sharmory_need aws || return 1
+    echo "Profile: ${AWS_PROFILE:-default}"
+    aws sts get-caller-identity
+}
+
+# Switch or list AWS_PROFILE from ~/.aws/config and ~/.aws/credentials
+# Usage: awsprofile [profile]
+awsprofile() {
+    local profile="$1"
+    if [[ -z "$profile" ]]; then
+        local profiles=""
+        if [[ -f "$HOME/.aws/config" ]]; then
+            profiles=$(grep -E '^\[(profile )?' "$HOME/.aws/config" | sed -E 's/^\[(profile )?([^]]+)\]/\2/')
+        fi
+        if [[ -f "$HOME/.aws/credentials" ]]; then
+            profiles="${profiles}"$'\n'"$(grep -E '^\[' "$HOME/.aws/credentials" | tr -d '[]')"
+        fi
+        profiles=$(printf '%s\n' "$profiles" | awk 'NF && !seen[$0]++')
+        if [[ -z "$profiles" ]]; then
+            echo "No AWS profiles found in ~/.aws/config or ~/.aws/credentials."
+            return 1
+        fi
+        if command -v fzf &>/dev/null; then
+            profile=$(printf '%s\n' "$profiles" | fzf --prompt="aws-profile> ")
+        else
+            printf '%s\n' "$profiles"
+            return 0
+        fi
+    fi
+    [[ -z "$profile" ]] && return 0
+    export AWS_PROFILE="$profile"
+    echo "AWS_PROFILE=$AWS_PROFILE"
+}
+
+# List S3 buckets or objects under an S3 path
+# Usage: s3ls [s3://bucket/prefix]
+s3ls() {
+    _sharmory_need aws || return 1
+    if [[ -z "$1" ]]; then
+        aws s3 ls
+    else
+        aws s3 ls "$1"
+    fi
+}
+
+# Sync a local directory with an S3 bucket
+# Usage: s3sync <src> <dest>
+s3sync() {
+    if [[ -z "$1" || -z "$2" ]]; then
+        echo "Usage: s3sync <src> <dest>"
+        return 1
+    fi
+    _sharmory_need aws || return 1
+    aws s3 sync "$1" "$2"
+}
+
+# List EC2 instances in a compact table
+# Usage: ec2ls
+ec2ls() {
+    _sharmory_need aws || return 1
+    aws ec2 describe-instances \
+        --query 'Reservations[].Instances[].[InstanceId,State.Name,InstanceType,PrivateIpAddress,PublicIpAddress,Tags[?Key==`Name`]|[0].Value]' \
+        --output table
+}
+
+# Start EC2 instance(s) by ID or interactive fzf picker
+# Usage: ec2start [instance-id...]
+ec2start() {
+    _sharmory_need aws || return 1
+    local ids=("$@")
+    if (( ${#ids[@]} == 0 )); then
+        _sharmory_need fzf || { echo "Usage: ec2start <instance-id...>"; return 1; }
+        local picked
+        picked=$(aws ec2 describe-instances --filters "Name=instance-state-name,Values=stopped" \
+            --query 'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]' \
+            --output text | fzf --multi --prompt="start-ec2> " | awk '{print $1}')
+        [[ -z "$picked" ]] && return 0
+        mapfile -t ids <<< "$picked"
+    fi
+    aws ec2 start-instances --instance-ids "${ids[@]}"
+}
+
+# Stop EC2 instance(s) by ID or interactive fzf picker
+# Usage: ec2stop [instance-id...]
+ec2stop() {
+    _sharmory_need aws || return 1
+    local ids=("$@")
+    if (( ${#ids[@]} == 0 )); then
+        _sharmory_need fzf || { echo "Usage: ec2stop <instance-id...>"; return 1; }
+        local picked
+        picked=$(aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" \
+            --query 'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]' \
+            --output text | fzf --multi --prompt="stop-ec2> " | awk '{print $1}')
+        [[ -z "$picked" ]] && return 0
+        mapfile -t ids <<< "$picked"
+    fi
+    aws ec2 stop-instances --instance-ids "${ids[@]}"
+}
+
+# Follow CloudWatch logs for a log group
+# Usage: awslogs <log-group>
+awslogs() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: awslogs <log-group>"
+        return 1
+    fi
+    _sharmory_need aws || return 1
+    aws logs tail "$1" --follow
+}
+#########################################################################
+# 12b. TERRAFORM
+#########################################################################
+
+# Initialize a Terraform working directory
+# Usage: tfi [args...]
+tfi() {
+    _sharmory_need terraform || return 1
+    terraform init "$@"
+}
+
+# Preview Terraform execution plan
+# Usage: tfp [args...]
+tfp() {
+    _sharmory_need terraform || return 1
+    terraform plan "$@"
+}
+
+# Apply Terraform changes
+# Usage: tfa [args...]
+tfa() {
+    _sharmory_need terraform || return 1
+    terraform apply "$@"
+}
+
+# Destroy Terraform-managed infrastructure
+# Usage: tfd [args...]
+tfd() {
+    _sharmory_need terraform || return 1
+    terraform destroy "$@"
+}
+
+# Recursively format and validate Terraform configuration
+# Usage: tffmt
+tffmt() {
+    _sharmory_need terraform || return 1
+    terraform fmt -recursive && terraform validate
+}
+
+# Print Terraform output values
+# Usage: tfout [name]
+tfout() {
+    _sharmory_need terraform || return 1
+    if [[ -n "$1" ]]; then
+        terraform output "$1"
+    else
+        terraform output
+    fi
+}
+
+# Switch Terraform workspace (or fuzzy-pick with fzf)
+# Usage: tfws [workspace]
+tfws() {
+    _sharmory_need terraform || return 1
+    local ws="$1"
+    if [[ -z "$ws" ]]; then
+        _sharmory_need fzf || { terraform workspace list; return 0; }
+        ws=$(terraform workspace list | sed 's/^[* ]*//' | grep -v '^$' | fzf --prompt="tf-workspace> ")
+    fi
+    [[ -z "$ws" ]] && return 0
+    terraform workspace select "$ws"
+}
+#########################################################################
 # 13. ORCHESTRATOR — HUD, catalog, doctor
 # Registry fields (caret-delimited): category^name^description^usage^deps
 #########################################################################
@@ -4405,6 +4717,29 @@ _SHARMORY_REGISTRY=(
     'prod^slugify^Convert text to a clean URL/branch slug^slugify <text>^'
     'prod^codestats^Line count statistics grouped by file extension^codestats [dir]^'
     'prod^pathclean^Deduplicate and clean non-existent directories from PATH^pathclean^'
+    'git^gtag^Create an annotated git tag and push to origin^gtag <tag> [message]^git'
+    'net^syncdir^Sync directories with rsync -avz --progress^syncdir <src> <dest>^rsync'
+    'net^scpup^Copy a file or directory to a remote host via scp^scpup <local-path> <user@host:remote-path>^scp'
+    'system^svcstatus^Check status of a system service^svcstatus <service>^'
+    'system^svcrestart^Restart a system service^svcrestart <service>^'
+    'system^jlogs^Follow logs for a system service^jlogs <service>^'
+    'gitlab^gl-pipelines^List recent GitLab CI pipelines for a project^gl-pipelines [project-id]^curl,jq'
+    'gitlab^gl-trigger^Trigger a GitLab CI pipeline on a branch/ref^gl-trigger <ref> [project-id]^curl'
+    'aws^awswho^Show current AWS caller identity and active profile^awswho^aws'
+    'aws^awsprofile^Switch or list AWS_PROFILE from ~/.aws/config^awsprofile [profile]^fzf'
+    'aws^s3ls^List S3 buckets or objects under an S3 path^s3ls [s3://bucket/prefix]^aws'
+    'aws^s3sync^Sync a local directory with an S3 bucket^s3sync <src> <dest>^aws'
+    'aws^ec2ls^List EC2 instances in a compact table^ec2ls^aws'
+    'aws^ec2start^Start EC2 instance(s) by ID or fzf picker^ec2start [instance-id...]^aws,fzf'
+    'aws^ec2stop^Stop EC2 instance(s) by ID or fzf picker^ec2stop [instance-id...]^aws,fzf'
+    'aws^awslogs^Follow CloudWatch logs for a log group^awslogs <log-group>^aws'
+    'terraform^tfi^Initialize a Terraform working directory^tfi [args...]^terraform'
+    'terraform^tfp^Preview Terraform execution plan^tfp [args...]^terraform'
+    'terraform^tfa^Apply Terraform changes^tfa [args...]^terraform'
+    'terraform^tfd^Destroy Terraform-managed infrastructure^tfd [args...]^terraform'
+    'terraform^tffmt^Recursively format and validate Terraform config^tffmt^terraform'
+    'terraform^tfout^Print Terraform output values^tfout [name]^terraform'
+    'terraform^tfws^Switch Terraform workspace (or fuzzy-pick with fzf)^tfws [workspace]^terraform,fzf'
 )
 
 _sharmory_parse_row() {
@@ -4454,7 +4789,7 @@ Usage: sharmory [list|help|run|doctor|setup|bench] [args]
   sharmory setup              Install optional CLI tools (fzf, jq, eza, tldr)
   sharmory bench [n]          Source-time benchmark (default 10 runs)
 
-Categories: files git docker k8s go node python net security system prod jenkins ruby java db dev react cron api env ai meta
+Categories: files git docker k8s go node python net security system prod jenkins gitlab aws terraform ruby java db dev react cron api env ai meta
 EOF
 }
 

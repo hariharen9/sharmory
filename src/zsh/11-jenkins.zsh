@@ -43,3 +43,34 @@ jenk-jobs() {
         "$JENKINS_URL/api/json" | jq -r '.jobs[].name'
 }
 
+
+# List recent GitLab CI pipelines for a project
+# Requires GITLAB_TOKEN (and GITLAB_PROJECT_ID or pass [project-id])
+# Usage: gl-pipelines [project-id]
+gl-pipelines() {
+    local pid="${1:-$GITLAB_PROJECT_ID}"
+    local base="${GITLAB_URL:-https://gitlab.com}"
+    if [[ -z "$GITLAB_TOKEN" || -z "$pid" ]]; then
+        echo "Usage: gl-pipelines [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return 1
+    fi
+    _sharmory_need jq || return 1
+    curl -fsSL -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "${base}/api/v4/projects/${pid}/pipelines?per_page=10" | \
+        jq -r '.[] | "\(.id)\t\(.status)\t\(.ref)\t\(.web_url)"'
+}
+
+# Trigger a GitLab CI pipeline on a branch/ref
+# Requires GITLAB_TOKEN (and GITLAB_PROJECT_ID or pass [project-id])
+# Usage: gl-trigger <ref> [project-id]
+gl-trigger() {
+    local ref="$1"
+    local pid="${2:-$GITLAB_PROJECT_ID}"
+    local base="${GITLAB_URL:-https://gitlab.com}"
+    if [[ -z "$ref" || -z "$GITLAB_TOKEN" || -z "$pid" ]]; then
+        echo "Usage: gl-trigger <ref> [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return 1
+    fi
+    curl -fsSL -X POST -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "${base}/api/v4/projects/${pid}/pipeline?ref=${ref}"
+}

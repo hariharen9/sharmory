@@ -701,6 +701,18 @@ function gitarchive {
     Write-Host "Created: $out"
 }
 
+
+# Create an annotated git tag and push it to origin
+# Usage: gtag <tag> [message]
+function gtag {
+    param(
+        [Parameter(Mandatory)][string]$Tag,
+        [string]$Message
+    )
+    if (-not $Message) { $Message = "Release $Tag" }
+    git tag -a $Tag -m $Message
+    if ($LASTEXITCODE -eq 0) { git push origin $Tag }
+}
 #########################################################################
 # 3. DOCKER & KUBERNETES
 #########################################################################
@@ -2424,6 +2436,37 @@ function proxy {
     }
 }
 
+
+# Sync a directory using rsync (or robocopy for local paths on Windows)
+# Usage: syncdir <src> <dest>
+function syncdir {
+    param(
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Destination
+    )
+    if (Get-Command rsync -ErrorAction SilentlyContinue) {
+        rsync -avz --progress $Source $Destination
+    } elseif ($Source -notmatch ':' -and $Destination -notmatch ':') {
+        robocopy $Source $Destination /MIR /Z /FFT /NP
+    } else {
+        Write-Host "[!] 'rsync' is required for remote sync. Install rsync or use scpup." -ForegroundColor Yellow
+    }
+}
+
+# Copy a file or directory to a remote host via scp
+# Usage: scpup <local-path> <user@host:remote-path>
+function scpup {
+    param(
+        [Parameter(Mandatory)][string]$LocalPath,
+        [Parameter(Mandatory)][string]$RemoteDest
+    )
+    if (-not (Test-SharmoryDependency scp)) { return }
+    if (Test-Path $LocalPath -PathType Container) {
+        scp -r $LocalPath $RemoteDest
+    } else {
+        scp $LocalPath $RemoteDest
+    }
+}
 #########################################################################
 # 8. SECURITY & ENCODING
 #########################################################################
@@ -2764,6 +2807,29 @@ function memwatch {
     }
 }
 
+
+# Check status of a Windows service
+# Usage: svcstatus <service>
+function svcstatus {
+    param([Parameter(Mandatory)][string]$ServiceName)
+    Get-Service -Name $ServiceName -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize
+}
+
+# Restart a Windows service
+# Usage: svcrestart <service>
+function svcrestart {
+    param([Parameter(Mandatory)][string]$ServiceName)
+    Restart-Service -Name $ServiceName
+}
+
+# Show recent Windows Event Log entries for a log/source
+# Usage: jlogs <log-or-provider>
+function jlogs {
+    param([Parameter(Mandatory)][string]$Source)
+    Get-WinEvent -LogName Application -MaxEvents 25 -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProviderName -like "*$Source*" } |
+        Format-Table TimeCreated, LevelDisplayName, Message -AutoSize
+}
 #########################################################################
 # 10. PRODUCTIVITY & MISC
 #########################################################################
@@ -3249,6 +3315,38 @@ function jenk-jobs {
     $resp.jobs | Select-Object -ExpandProperty name
 }
 
+
+# List recent GitLab CI pipelines for a project
+# Requires $env:GITLAB_TOKEN (and $env:GITLAB_PROJECT_ID or pass [ProjectId])
+# Usage: gl-pipelines [project-id]
+function gl-pipelines {
+    param([string]$ProjectId = $env:GITLAB_PROJECT_ID)
+    $base = if ($env:GITLAB_URL) { $env:GITLAB_URL } else { "https://gitlab.com" }
+    if (-not $env:GITLAB_TOKEN -or -not $ProjectId) {
+        Write-Host "Usage: gl-pipelines [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return
+    }
+    $headers = @{ "PRIVATE-TOKEN" = $env:GITLAB_TOKEN }
+    $pipes = Invoke-RestMethod -Uri "$base/api/v4/projects/$ProjectId/pipelines?per_page=10" -Headers $headers
+    $pipes | Select-Object id, status, ref, web_url | Format-Table -AutoSize
+}
+
+# Trigger a GitLab CI pipeline on a branch/ref
+# Requires $env:GITLAB_TOKEN (and $env:GITLAB_PROJECT_ID or pass [ProjectId])
+# Usage: gl-trigger <ref> [project-id]
+function gl-trigger {
+    param(
+        [Parameter(Mandatory)][string]$Ref,
+        [string]$ProjectId = $env:GITLAB_PROJECT_ID
+    )
+    $base = if ($env:GITLAB_URL) { $env:GITLAB_URL } else { "https://gitlab.com" }
+    if (-not $env:GITLAB_TOKEN -or -not $ProjectId) {
+        Write-Host "Usage: gl-trigger <ref> [project-id]  (requires GITLAB_TOKEN and GITLAB_PROJECT_ID)"
+        return
+    }
+    $headers = @{ "PRIVATE-TOKEN" = $env:GITLAB_TOKEN }
+    Invoke-RestMethod -Method Post -Uri "$base/api/v4/projects/$ProjectId/pipeline?ref=$Ref" -Headers $headers
+}
 #########################################################################
 # 12. SHARMORY MANAGEMENT
 #########################################################################
@@ -3687,6 +3785,180 @@ function pathclean {
 }
 
 #########################################################################
+# 12a. AWS CLI
+#########################################################################
+
+# Show current AWS caller identity and active profile
+# Usage: awswho
+function awswho {
+    if (-not (Test-SharmoryDependency aws)) { return }
+    $prof = if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "default" }
+    Write-Host "Profile: $prof"
+    aws sts get-caller-identity
+}
+
+# Switch or list AWS_PROFILE from ~/.aws/config and ~/.aws/credentials
+# Usage: awsprofile [profile]
+function awsprofile {
+    param([string]$ProfileName)
+    if (-not $ProfileName) {
+        $profiles = @()
+        $cfg = Join-Path $HOME ".aws\config"
+        $creds = Join-Path $HOME ".aws\credentials"
+        if (Test-Path $cfg) {
+            $profiles += Get-Content $cfg | Where-Object { $_ -match '^\[(?:profile\s+)?([^\]]+)\]' } | ForEach-Object { $Matches[1] }
+        }
+        if (Test-Path $creds) {
+            $profiles += Get-Content $creds | Where-Object { $_ -match '^\[([^\]]+)\]' } | ForEach-Object { $Matches[1] }
+        }
+        $profiles = $profiles | Select-Object -Unique
+        if (-not $profiles) {
+            Write-Host "No AWS profiles found in ~/.aws/config or ~/.aws/credentials."
+            return
+        }
+        if (Get-Command fzf -ErrorAction SilentlyContinue) {
+            $ProfileName = $profiles | fzf --prompt="aws-profile> "
+        } else {
+            $profiles | ForEach-Object { Write-Output $_ }
+            return
+        }
+    }
+    if (-not $ProfileName) { return }
+    $env:AWS_PROFILE = $ProfileName
+    Write-Host "AWS_PROFILE=$env:AWS_PROFILE"
+}
+
+# List S3 buckets or objects under an S3 path
+# Usage: s3ls [s3://bucket/prefix]
+function s3ls {
+    param([string]$Path)
+    if (-not (Test-SharmoryDependency aws)) { return }
+    if (-not $Path) { aws s3 ls } else { aws s3 ls $Path }
+}
+
+# Sync a local directory with an S3 bucket
+# Usage: s3sync <src> <dest>
+function s3sync {
+    param(
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Destination
+    )
+    if (-not (Test-SharmoryDependency aws)) { return }
+    aws s3 sync $Source $Destination
+}
+
+# List EC2 instances in a compact table
+# Usage: ec2ls
+function ec2ls {
+    if (-not (Test-SharmoryDependency aws)) { return }
+    aws ec2 describe-instances `
+        --query 'Reservations[].Instances[].[InstanceId,State.Name,InstanceType,PrivateIpAddress,PublicIpAddress,Tags[?Key==`Name`]|[0].Value]' `
+        --output table
+}
+
+# Start EC2 instance(s) by ID or interactive fzf picker
+# Usage: ec2start [instance-id...]
+function ec2start {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$InstanceIds)
+    if (-not (Test-SharmoryDependency aws)) { return }
+    if (-not $InstanceIds -or $InstanceIds.Count -eq 0) {
+        if (-not (Test-SharmoryDependency fzf)) { Write-Host "Usage: ec2start <instance-id...>"; return }
+        $picked = aws ec2 describe-instances --filters "Name=instance-state-name,Values=stopped" `
+            --query 'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]' `
+            --output text | fzf --multi --prompt="start-ec2> "
+        if (-not $picked) { return }
+        $InstanceIds = @($picked | ForEach-Object { ($_ -split '\s+')[0] } | Where-Object { $_ })
+    }
+    aws ec2 start-instances --instance-ids @InstanceIds
+}
+
+# Stop EC2 instance(s) by ID or interactive fzf picker
+# Usage: ec2stop [instance-id...]
+function ec2stop {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$InstanceIds)
+    if (-not (Test-SharmoryDependency aws)) { return }
+    if (-not $InstanceIds -or $InstanceIds.Count -eq 0) {
+        if (-not (Test-SharmoryDependency fzf)) { Write-Host "Usage: ec2stop <instance-id...>"; return }
+        $picked = aws ec2 describe-instances --filters "Name=instance-state-name,Values=running" `
+            --query 'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]' `
+            --output text | fzf --multi --prompt="stop-ec2> "
+        if (-not $picked) { return }
+        $InstanceIds = @($picked | ForEach-Object { ($_ -split '\s+')[0] } | Where-Object { $_ })
+    }
+    aws ec2 stop-instances --instance-ids @InstanceIds
+}
+
+# Follow CloudWatch logs for a log group
+# Usage: awslogs <log-group>
+function awslogs {
+    param([Parameter(Mandatory)][string]$LogGroup)
+    if (-not (Test-SharmoryDependency aws)) { return }
+    aws logs tail $LogGroup --follow
+}
+#########################################################################
+# 12b. TERRAFORM
+#########################################################################
+
+# Initialize a Terraform working directory
+# Usage: tfi [args...]
+function tfi {
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    terraform init @args
+}
+
+# Preview Terraform execution plan
+# Usage: tfp [args...]
+function tfp {
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    terraform plan @args
+}
+
+# Apply Terraform changes
+# Usage: tfa [args...]
+function tfa {
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    terraform apply @args
+}
+
+# Destroy Terraform-managed infrastructure
+# Usage: tfd [args...]
+function tfd {
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    terraform destroy @args
+}
+
+# Recursively format and validate Terraform configuration
+# Usage: tffmt
+function tffmt {
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    terraform fmt -recursive
+    if ($LASTEXITCODE -eq 0) { terraform validate }
+}
+
+# Print Terraform output values
+# Usage: tfout [name]
+function tfout {
+    param([string]$Name)
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    if ($Name) { terraform output $Name } else { terraform output }
+}
+
+# Switch Terraform workspace (or fuzzy-pick with fzf)
+# Usage: tfws [workspace]
+function tfws {
+    param([string]$Workspace)
+    if (-not (Test-SharmoryDependency terraform)) { return }
+    if (-not $Workspace) {
+        if (-not (Get-Command fzf -ErrorAction SilentlyContinue)) {
+            terraform workspace list
+            return
+        }
+        $Workspace = (terraform workspace list | ForEach-Object { $_.Trim('*', ' ') } | Where-Object { $_ }) | fzf --prompt="tf-workspace> "
+    }
+    if (-not $Workspace) { return }
+    terraform workspace select $Workspace
+}
+#########################################################################
 # 13. ORCHESTRATOR — HUD, catalog, doctor
 #########################################################################
 
@@ -3951,6 +4223,29 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "prod"; Name = "slugify"; Description = "Convert text to a clean URL/branch slug"; Usage = "slugify <text>"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "codestats"; Description = "Line count statistics grouped by file extension"; Usage = "codestats [dir]"; Deps = "" }
         [pscustomobject]@{ Category = "prod"; Name = "pathclean"; Description = "Deduplicate and clean non-existent directories from PATH"; Usage = "pathclean"; Deps = "" }
+        [pscustomobject]@{ Category = "git"; Name = "gtag"; Description = "Create an annotated git tag and push to origin"; Usage = "gtag <tag> [message]"; Deps = "git" }
+        [pscustomobject]@{ Category = "net"; Name = "syncdir"; Description = "Sync directories with rsync -avz --progress"; Usage = "syncdir <src> <dest>"; Deps = "rsync" }
+        [pscustomobject]@{ Category = "net"; Name = "scpup"; Description = "Copy a file or directory to a remote host via scp"; Usage = "scpup <local-path> <user@host:remote-path>"; Deps = "scp" }
+        [pscustomobject]@{ Category = "system"; Name = "svcstatus"; Description = "Check status of a system service"; Usage = "svcstatus <service>"; Deps = "" }
+        [pscustomobject]@{ Category = "system"; Name = "svcrestart"; Description = "Restart a system service"; Usage = "svcrestart <service>"; Deps = "" }
+        [pscustomobject]@{ Category = "system"; Name = "jlogs"; Description = "Follow logs for a system service"; Usage = "jlogs <service>"; Deps = "" }
+        [pscustomobject]@{ Category = "gitlab"; Name = "gl-pipelines"; Description = "List recent GitLab CI pipelines for a project"; Usage = "gl-pipelines [project-id]"; Deps = "curl,jq" }
+        [pscustomobject]@{ Category = "gitlab"; Name = "gl-trigger"; Description = "Trigger a GitLab CI pipeline on a branch/ref"; Usage = "gl-trigger <ref> [project-id]"; Deps = "curl" }
+        [pscustomobject]@{ Category = "aws"; Name = "awswho"; Description = "Show current AWS caller identity and active profile"; Usage = "awswho"; Deps = "aws" }
+        [pscustomobject]@{ Category = "aws"; Name = "awsprofile"; Description = "Switch or list AWS_PROFILE from ~/.aws/config"; Usage = "awsprofile [profile]"; Deps = "fzf" }
+        [pscustomobject]@{ Category = "aws"; Name = "s3ls"; Description = "List S3 buckets or objects under an S3 path"; Usage = "s3ls [s3://bucket/prefix]"; Deps = "aws" }
+        [pscustomobject]@{ Category = "aws"; Name = "s3sync"; Description = "Sync a local directory with an S3 bucket"; Usage = "s3sync <src> <dest>"; Deps = "aws" }
+        [pscustomobject]@{ Category = "aws"; Name = "ec2ls"; Description = "List EC2 instances in a compact table"; Usage = "ec2ls"; Deps = "aws" }
+        [pscustomobject]@{ Category = "aws"; Name = "ec2start"; Description = "Start EC2 instance(s) by ID or fzf picker"; Usage = "ec2start [instance-id...]"; Deps = "aws,fzf" }
+        [pscustomobject]@{ Category = "aws"; Name = "ec2stop"; Description = "Stop EC2 instance(s) by ID or fzf picker"; Usage = "ec2stop [instance-id...]"; Deps = "aws,fzf" }
+        [pscustomobject]@{ Category = "aws"; Name = "awslogs"; Description = "Follow CloudWatch logs for a log group"; Usage = "awslogs <log-group>"; Deps = "aws" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfi"; Description = "Initialize a Terraform working directory"; Usage = "tfi [args...]"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfp"; Description = "Preview Terraform execution plan"; Usage = "tfp [args...]"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfa"; Description = "Apply Terraform changes"; Usage = "tfa [args...]"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfd"; Description = "Destroy Terraform-managed infrastructure"; Usage = "tfd [args...]"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tffmt"; Description = "Recursively format and validate Terraform config"; Usage = "tffmt"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfout"; Description = "Print Terraform output values"; Usage = "tfout [name]"; Deps = "terraform" }
+        [pscustomobject]@{ Category = "terraform"; Name = "tfws"; Description = "Switch Terraform workspace (or fuzzy-pick with fzf)"; Usage = "tfws [workspace]"; Deps = "terraform,fzf" }
     )
 }
 
@@ -3971,7 +4266,7 @@ Usage: sharmory [list|help|run|doctor|setup|bench] [args]
   sharmory setup              Install optional CLI tools (fzf, jq, eza, tldr)
   sharmory bench [n]          Source-time benchmark (default 10 runs)
 
-Categories: files git docker k8s go node python net security system prod jenkins ruby java db dev react cron api env ai meta
+Categories: files git docker k8s go node python net security system prod jenkins gitlab aws terraform ruby java db dev react cron api env ai meta
 "@
 }
 

@@ -262,3 +262,65 @@ memwatch() {
     done
 }
 
+
+# Check status of a system service (systemctl on Linux, launchctl on macOS)
+# Usage: svcstatus <service>
+svcstatus() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: svcstatus <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need systemctl || return 1
+        systemctl status "$1" --no-pager
+    elif [[ "$os" == "macos" ]]; then
+        launchctl list | grep -i "$1" || echo "Service '$1' not found in launchctl."
+    else
+        echo "Unsupported OS for svcstatus."
+        return 1
+    fi
+}
+
+# Restart a system service (systemctl on Linux, launchctl on macOS)
+# Usage: svcrestart <service>
+svcrestart() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: svcrestart <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need systemctl || return 1
+        sudo systemctl restart "$1"
+    elif [[ "$os" == "macos" ]]; then
+        if command -v brew &>/dev/null; then
+            brew services restart "$1"
+        else
+            echo "Use 'launchctl kickstart' or 'brew services restart $1'."
+            return 1
+        fi
+    else
+        echo "Unsupported OS for svcrestart."
+        return 1
+    fi
+}
+
+# Follow logs for a system service (journalctl on Linux, log stream on macOS)
+# Usage: jlogs <service>
+jlogs() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: jlogs <service>"
+        return 1
+    fi
+    local os; os=$(_sharmory_os)
+    if [[ "$os" == "linux" ]]; then
+        _sharmory_need journalctl || return 1
+        journalctl -u "$1" -f
+    elif [[ "$os" == "macos" ]]; then
+        log stream --predicate "process == \"$1\"" --style compact
+    else
+        echo "Unsupported OS for jlogs."
+        return 1
+    fi
+}

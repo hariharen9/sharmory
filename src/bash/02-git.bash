@@ -375,3 +375,15 @@ gitarchive() {
     echo "Created: $out"
 }
 
+
+# Create an annotated git tag and push it to origin
+# Usage: gtag <tag> [message]
+gtag() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: gtag <tag> [message]"
+        return 1
+    fi
+    local tag="$1"
+    local msg="${2:-Release $tag}"
+    git tag -a "$tag" -m "$msg" && git push origin "$tag"
+}

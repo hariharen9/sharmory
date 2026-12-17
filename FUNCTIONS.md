@@ -12,6 +12,9 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `apihit` | GET a URL, pretty-print JSON, show timing | `apihit <url> [curl-args...]` |
 | `apimock` | Spin up a local mock JSON API server | `apimock <file.json> [port]` |
 | `apiwatch` | Poll an endpoint and log status + time | `apiwatch <url> [interval]` |
+| `awslogs` | Follow CloudWatch logs for a log group | `awslogs <log-group>` |
+| `awsprofile` | Switch or list AWS_PROFILE from ~/.aws/config | `awsprofile [profile]` |
+| `awswho` | Show current AWS caller identity and active profile | `awswho` |
 | `b64d` | Base64-decode text | `b64d <base64-text>` |
 | `b64e` | Base64-encode text | `b64e <text>` |
 | `bak` | Timestamped backup copy of a file | `bak <file>` |
@@ -64,6 +67,9 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `duh` | Disk usage of items in the current directory | `duh` |
 | `dupfind` | Find duplicate files by hash | `dupfind [dir]` |
 | `dvols` | Human-readable sizes of Docker volumes | `dvols` |
+| `ec2ls` | List EC2 instances in a compact table | `ec2ls` |
+| `ec2start` | Start EC2 instance(s) by ID or fzf picker | `ec2start [instance-id...]` |
+| `ec2stop` | Stop EC2 instance(s) by ID or fzf picker | `ec2stop [instance-id...]` |
 | `emptydirs` | Find and optionally remove empty directories | `emptydirs [dir]` |
 | `envdiff` | Diff two .env files by key | `envdiff <file1> <file2>` |
 | `envexport` | Print export statements from a .env file | `envexport [file]` |
@@ -102,6 +108,8 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `gitprune` | Delete local branches whose remotes are gone | `gitprune` |
 | `gitsize` | Size of the .git directory | `gitsize` |
 | `gitundo` | Undo last commit, keep changes staged | `gitundo` |
+| `gl-pipelines` | List recent GitLab CI pipelines for a project | `gl-pipelines [project-id]` |
+| `gl-trigger` | Trigger a GitLab CI pipeline on a branch/ref | `gl-trigger <ref> [project-id]` |
 | `gobench` | Run Go benchmarks with memory stats | `gobench [pattern]` |
 | `gobuild` | Build a Go binary from the current module | `gobuild [output]` |
 | `goclean` | gofmt, vet, and mod tidy | `goclean` |
@@ -128,6 +136,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `gstash` | Interactive stash picker | `gstash` |
 | `gstats` | Per-author commit counts and lines changed | `gstats [--since <date>]` |
 | `gswitch` | Fuzzy-switch git branch | `gswitch` |
+| `gtag` | Create an annotated git tag and push to origin | `gtag <tag> [message]` |
 | `gunwip` | Undo the last gwip commit | `gunwip` |
 | `gwip` | Checkpoint commit of uncommitted work | `gwip` |
 | `hashfile` | MD5, SHA1, and SHA256 of a file | `hashfile <file>` |
@@ -141,6 +150,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `jenk-crumb` | Jenkins CSRF crumb | `jenk-crumb` |
 | `jenk-jobs` | List Jenkins job names | `jenk-jobs` |
 | `jenk-logs` | Console log of the last Jenkins build | `jenk-logs <job-name>` |
+| `jlogs` | Follow logs for a system service | `jlogs <service>` |
 | `jsonpp` | Pretty-print a JSON file | `jsonpp <file>` |
 | `jwtdecode` | Decode a JWT header and payload | `jwtdecode <token>` |
 | `jwtexpire` | Show human-readable time remaining for a JWT | `jwtexpire <token>` |
@@ -229,6 +239,9 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `redisc` | Connect to Redis (REDIS_* env vars) | `redisc` |
 | `retry` | Retry a command with exponential backoff | `retry <max-attempts> <command> [args...]` |
 | `rspecf` | Re-run last-failed RSpec examples | `rspecf [args...]` |
+| `s3ls` | List S3 buckets or objects under an S3 path | `s3ls [s3://bucket/prefix]` |
+| `s3sync` | Sync a local directory with an S3 bucket | `s3sync <src> <dest>` |
+| `scpup` | Copy a file or directory to a remote host via scp | `scpup <local-path> <user@host:remote-path>` |
 | `serve` | Serve the current directory over HTTP | `serve [port]` |
 | `sharmory` | Interactive catalog and dispatcher | `sharmory [list\|help\|run\|doctor]` |
 | `sharmory-bench` | Measure Sharmory source time in a clean shell | `sharmory-bench [runs]` |
@@ -241,9 +254,19 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `speed` | Internet speed test (speedtest-cli, fast, or curl fallback) | `speed` |
 | `sshconfig` | Host entries from ~/.ssh/config | `sshconfig` |
 | `sshcopy` | Copy SSH public key to a remote host | `sshcopy <user@host> [identity-file]` |
+| `svcrestart` | Restart a system service | `svcrestart <service>` |
+| `svcstatus` | Check status of a system service | `svcstatus <service>` |
 | `swap` | Atomically swap two filenames | `swap <file-a> <file-b>` |
+| `syncdir` | Sync directories with rsync -avz --progress | `syncdir <src> <dest>` |
 | `sysinfo` | One-screen system summary | `sysinfo` |
 | `tcpcheck` | TCP reachability check | `tcpcheck <host> <port>` |
+| `tfa` | Apply Terraform changes | `tfa [args...]` |
+| `tfd` | Destroy Terraform-managed infrastructure | `tfd [args...]` |
+| `tffmt` | Recursively format and validate Terraform config | `tffmt` |
+| `tfi` | Initialize a Terraform working directory | `tfi [args...]` |
+| `tfout` | Print Terraform output values | `tfout [name]` |
+| `tfp` | Preview Terraform execution plan | `tfp [args...]` |
+| `tfws` | Switch Terraform workspace (or fuzzy-pick with fzf) | `tfws [workspace]` |
 | `timer` | Countdown timer | `timer <seconds> [label]` |
 | `tlscheck` | Full TLS cert chain info for a domain | `tlscheck <domain>` |
 | `todo` | Append or list entries in ~/todo.md | `todo [text]` |
