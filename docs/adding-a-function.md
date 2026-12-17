@@ -144,9 +144,9 @@ unalias -- \
 
 ---
 
-## Step 5 — Register in `_SHARMORY_REGISTRY`
+## Step 5 — Register in the Registry
 
-This is the most important step for discoverability. The registry lives at the bottom of `functions.zsh` and powers `sharmory list`, `sharmory help <name>`, and the interactive fzf HUD.
+This is the most important step for discoverability. Add your command to `_SHARMORY_REGISTRY` in **both** `functions.zsh` and `functions.bash`, and to `Get-SharmoryRegistry` in `functions.ps1`. This powers `sharmory list`, `sharmory help <name>`, `sharmory run <name>`, and the interactive HUD.
 
 Add one entry in the array using the **caret-delimited** format:
 

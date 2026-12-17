@@ -17,6 +17,7 @@ jobs:
   metadata:
     name: Resolve version and archive hashes
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
@@ -50,9 +51,10 @@ jobs:
     name: Bump Homebrew tap
     needs: metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Sharmory
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Update tap formula
         env:
@@ -93,9 +95,10 @@ jobs:
     name: Bump Scoop bucket
     needs: metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Sharmory
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Update Scoop manifest
         env:
@@ -149,11 +152,12 @@ jobs:
     name: Publish npm
     needs: metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.metadata.outputs.tag }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
           registry-url: "https://registry.npmjs.org"
@@ -175,13 +179,14 @@ jobs:
     name: Publish PyPI
     needs: metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.metadata.outputs.tag }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build

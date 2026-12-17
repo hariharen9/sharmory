@@ -511,3 +511,38 @@
 - `sshcopy()`
 - `alias-list()`
 
+---
+
+## 2026-08-31 — Added 2 new functions
+> Commit `fb2d1ca5` · 2 function(s) added
+
+- `lst()`
+- `gitarchive()`
+
+---
+
+## 2026-10-17 — Added new catn func
+> Commit `304c818a` · 1 function(s) added
+
+- `catn()`
+
+---
+
+## 2026-10-17 — feat: add AI helpers, web diagnostics, cache cleaners, and dynamic installer count
+> Commit `728b7000` · 14 function(s) added
+
+- `ai()`
+- `gai()`
+- `ollamals()`
+- `ollamastop()`
+- `corscheck()`
+- `jwtexpire()`
+- `killdev()`
+- `devclean()`
+- `findreplace()`
+- `slugify()`
+- `codestats()`
+- `pathclean()`
+- `gcommit-ai()`
+- `webhook-dump()`
+

@@ -1,4 +1,4 @@
-#requires -version 5.1
+﻿#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -958,4 +958,4 @@ Set-Location $env:TEMP
 Remove-Item -Recurse -Force $Sandbox -ErrorAction SilentlyContinue
 Write-Host "Sandbox removed: $Sandbox"
 
-if ($Script:FailCount -lt 5) { exit 0 } else { exit 1 }
+if ($Script:FailCount -eq 0) { exit 0 } else { exit 1 }

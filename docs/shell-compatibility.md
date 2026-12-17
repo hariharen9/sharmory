@@ -91,9 +91,9 @@ On a fresh Windows machine, the execution policy may block sourcing `.ps1` files
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
-### No `_SHARMORY_REGISTRY`
+### Registry and Orchestrator (`sharmory`)
 
-The registry, HUD, `sharmory-doctor`, `sharmory-bench`, and `sharmory-setup` are only implemented in Zsh (and partially in Bash). `functions.ps1` exposes each function individually but does not include the meta-orchestrator. The meta functions (`sharmory`, `sharmory-doctor`, etc.) are not available in PowerShell.
+All three implementations (`functions.zsh`, `functions.bash`, and `functions.ps1`) include the full command registry (`_SHARMORY_REGISTRY` / `Get-SharmoryRegistry`), the interactive HUD (`sharmory`), `sharmory-doctor`, `sharmory-bench`, `sharmory-setup`, and `sharmory-update`.
 
 ### No `unalias` block
 
