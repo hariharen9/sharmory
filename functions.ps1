@@ -713,6 +713,29 @@ function gtag {
     git tag -a $Tag -m $Message
     if ($LASTEXITCODE -eq 0) { git push origin $Tag }
 }
+
+# Show today's commits with shortstat and net diff summary since midnight
+# Usage: gtoday
+function gtoday {
+    git rev-parse --is-inside-work-tree 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Not inside a git repository."
+        return
+    }
+    git log --since="midnight" --shortstat --oneline
+    Write-Host "---"
+    git rev-parse --verify -q "@{midnight}" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        git diff --shortstat "@{midnight}" HEAD
+    } else {
+        $base = git rev-list -n 1 --before="midnight" HEAD 2>$null
+        if ($base) {
+            git diff --shortstat $base HEAD
+        } else {
+            Write-Host "No baseline commit before midnight."
+        }
+    }
+}
 #########################################################################
 # 3. DOCKER & KUBERNETES
 #########################################################################
@@ -4246,6 +4269,7 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "terraform"; Name = "tffmt"; Description = "Recursively format and validate Terraform config"; Usage = "tffmt"; Deps = "terraform" }
         [pscustomobject]@{ Category = "terraform"; Name = "tfout"; Description = "Print Terraform output values"; Usage = "tfout [name]"; Deps = "terraform" }
         [pscustomobject]@{ Category = "terraform"; Name = "tfws"; Description = "Switch Terraform workspace (or fuzzy-pick with fzf)"; Usage = "tfws [workspace]"; Deps = "terraform,fzf" }
+        [pscustomobject]@{ Category = "git"; Name = "gtoday"; Description = "Today commits with shortstat and net diff summary since midnight"; Usage = "gtoday"; Deps = "git" }
     )
 }
 

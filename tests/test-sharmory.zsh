@@ -1103,6 +1103,7 @@ run  "ai"                 "ai 'test' || true"
 #########################################################################
 section "DevOps Extras (AWS, Terraform, GitLab, System, Net)"
 run  "gtag"         "gtag v0.0.1-test 'test tag'"
+run  "gtoday"       "gtoday"
 run  "syncdir"      "syncdir . /tmp/sharmory-sync-test; true"
 run  "scpup"        "scpup file1.txt user@mockhost:/tmp/file1.txt"
 run  "svcstatus"    "svcstatus mock-svc; true"

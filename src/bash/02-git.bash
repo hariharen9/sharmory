@@ -387,3 +387,25 @@ gtag() {
     local msg="${2:-Release $tag}"
     git tag -a "$tag" -m "$msg" && git push origin "$tag"
 }
+
+# Show today's commits with shortstat and net diff summary since midnight
+# Usage: gtoday
+gtoday() {
+    if ! git rev-parse --is-inside-work-tree &>/dev/null; then
+        echo "Not inside a git repository."
+        return 1
+    fi
+    git log --since="midnight" --shortstat --oneline
+    echo "---"
+    if git rev-parse --verify -q "@{midnight}" &>/dev/null; then
+        git diff --shortstat "@{midnight}" HEAD
+    else
+        local base
+        base=$(git rev-list -n 1 --before="midnight" HEAD 2>/dev/null)
+        if [[ -n "$base" ]]; then
+            git diff --shortstat "$base" HEAD
+        else
+            echo "No baseline commit before midnight."
+        fi
+    fi
+}

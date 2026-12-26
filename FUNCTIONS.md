@@ -137,6 +137,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `gstats` | Per-author commit counts and lines changed | `gstats [--since <date>]` |
 | `gswitch` | Fuzzy-switch git branch | `gswitch` |
 | `gtag` | Create an annotated git tag and push to origin | `gtag <tag> [message]` |
+| `gtoday` | Today commits with shortstat and net diff summary since midnight | `gtoday` |
 | `gunwip` | Undo the last gwip commit | `gunwip` |
 | `gwip` | Checkpoint commit of uncommitted work | `gwip` |
 | `hashfile` | MD5, SHA1, and SHA256 of a file | `hashfile <file>` |

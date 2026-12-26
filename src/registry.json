@@ -1974,6 +1974,13 @@
       "description": "Switch Terraform workspace (or fuzzy-pick with fzf)",
       "usage": "tfws [workspace]",
       "deps": "terraform,fzf"
+    },
+    {
+      "category": "git",
+      "name": "gtoday",
+      "description": "Today commits with shortstat and net diff summary since midnight",
+      "usage": "gtoday",
+      "deps": "git"
     }
   ]
 }

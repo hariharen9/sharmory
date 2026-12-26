@@ -31,30 +31,30 @@ unalias -- \
     swap trash lst catn gitundo branchclean branchage gitlog-today gacp gclone \
     gwip gunwip gitprune gswitch prdiff gitcontributors gitsize gitconflicts gitignore gstash \
     grebase gopen gpr gitbranch-rename gitlog-graph gcleanup grecentbranch gcamend gdiffstage greview \
-    gstats gitarchive gtag dockernuke dockerclean-images dclean dockerlogs dsh dockersizes dimages \
-    k8sctx klogs kexec ktop kevents denv dbuild kns kdesc kport \
-    dstats dcup dcdown dhealth dvols dports krestart kscale kdel ksecret \
-    kcp gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver mvntree \
-    pgc myc redisc pgdump dbforward serve todogrep basec colorconv tunnel \
-    bench diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean reactcomp \
-    viteenv vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext apiwatch \
-    apimock apidiff curltime openapipp envgen envrequire envexport envmask envsync covreport \
-    gomodwhy goclean goupdate gobench gonew gowatch gorace gobuild goxbuild gocover-func \
-    goenv golist goversion gotest gomod-name govscan goimpl npmclean npmscripts npmoutdated \
-    npmsize nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit nodeinfo \
-    npmdedup npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run pywatch \
-    pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport portwho \
-    certcheck dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck portscan \
-    ipinfo pingcheck sshconfig headers proxy syncdir scpup passgen pubkey genssh \
-    b64e b64d urlencode urldecode hashfile genuuid jwtdecode dotenv-check mem cpu \
-    pidtree fkill now timer diskusage envdiff ports sysinfo cpuwatch memwatch \
-    svcstatus svcrestart jlogs note jsonpp envload ffind todo mkproject epoch \
-    diffjson retry cheat calc qr hist mktemplate envswitch openports speed \
-    sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs gl-pipelines gl-trigger sharmory-update ai \
-    gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev devclean findreplace \
-    slugify codestats pathclean awswho awsprofile s3ls s3sync ec2ls ec2start ec2stop \
-    awslogs tfi tfp tfa tfd tffmt tfout tfws sharmory-doctor sharmory-setup \
-    sharmory-bench sharmory \
+    gstats gitarchive gtag gtoday dockernuke dockerclean-images dclean dockerlogs dsh dockersizes \
+    dimages k8sctx klogs kexec ktop kevents denv dbuild kns kdesc \
+    kport dstats dcup dcdown dhealth dvols dports krestart kscale kdel \
+    ksecret kcp gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver \
+    mvntree pgc myc redisc pgdump dbforward serve todogrep basec colorconv \
+    tunnel bench diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean \
+    reactcomp viteenv vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext \
+    apiwatch apimock apidiff curltime openapipp envgen envrequire envexport envmask envsync \
+    covreport gomodwhy goclean goupdate gobench gonew gowatch gorace gobuild goxbuild \
+    gocover-func goenv golist goversion gotest gomod-name govscan goimpl npmclean npmscripts \
+    npmoutdated npmsize nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit \
+    nodeinfo npmdedup npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run \
+    pywatch pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport \
+    portwho certcheck dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck \
+    portscan ipinfo pingcheck sshconfig headers proxy syncdir scpup passgen pubkey \
+    genssh b64e b64d urlencode urldecode hashfile genuuid jwtdecode dotenv-check mem \
+    cpu pidtree fkill now timer diskusage envdiff ports sysinfo cpuwatch \
+    memwatch svcstatus svcrestart jlogs note jsonpp envload ffind todo mkproject \
+    epoch diffjson retry cheat calc qr hist mktemplate envswitch openports \
+    speed sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs gl-pipelines gl-trigger sharmory-update \
+    ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev devclean \
+    findreplace slugify codestats pathclean awswho awsprofile s3ls s3sync ec2ls ec2start \
+    ec2stop awslogs tfi tfp tfa tfd tffmt tfout tfws sharmory-doctor \
+    sharmory-setup sharmory-bench sharmory \
     2>/dev/null; true
 
 # Current version — bump this on every release
@@ -909,6 +909,28 @@ gtag() {
     local tag="$1"
     local msg="${2:-Release $tag}"
     git tag -a "$tag" -m "$msg" && git push origin "$tag"
+}
+
+# Show today's commits with shortstat and net diff summary since midnight
+# Usage: gtoday
+gtoday() {
+    if ! git rev-parse --is-inside-work-tree &>/dev/null; then
+        echo "Not inside a git repository."
+        return 1
+    fi
+    git log --since="midnight" --shortstat --oneline
+    echo "---"
+    if git rev-parse --verify -q "@{midnight}" &>/dev/null; then
+        git diff --shortstat "@{midnight}" HEAD
+    else
+        local base
+        base=$(git rev-list -n 1 --before="midnight" HEAD 2>/dev/null)
+        if [[ -n "$base" ]]; then
+            git diff --shortstat "$base" HEAD
+        else
+            echo "No baseline commit before midnight."
+        fi
+    fi
 }
 #########################################################################
 # 3. DOCKER & KUBERNETES
@@ -4740,6 +4762,7 @@ _SHARMORY_REGISTRY=(
     'terraform^tffmt^Recursively format and validate Terraform config^tffmt^terraform'
     'terraform^tfout^Print Terraform output values^tfout [name]^terraform'
     'terraform^tfws^Switch Terraform workspace (or fuzzy-pick with fzf)^tfws [workspace]^terraform,fzf'
+    'git^gtoday^Today commits with shortstat and net diff summary since midnight^gtoday^git'
 )
 
 _sharmory_parse_row() {

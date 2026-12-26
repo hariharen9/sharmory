@@ -1,4 +1,4 @@
-﻿#requires -version 5.1
+#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -921,6 +921,7 @@ Invoke-SharmoryTest "ai" {
 
 Write-Host "-- DevOps Extras (AWS, Terraform, GitLab, System, Net) --"
 Invoke-SharmoryTest "gtag"         { gtag "v0.0.1-test" "test tag" }
+Invoke-SharmoryTest "gtoday"       { gtoday }
 Invoke-SharmoryTest "syncdir"      { syncdir "." "$Sandbox\sync-dest" }
 Invoke-SharmoryTest "scpup"        { scpup "file1.txt" "user@mockhost:/tmp/file1.txt" }
 Invoke-SharmoryTest "svcstatus"    { svcstatus "mock-svc" }
