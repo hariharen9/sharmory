@@ -24,30 +24,31 @@ unalias -- \
     swap trash lst catn gitundo branchclean branchage gitlog-today gacp gclone \
     gwip gunwip gitprune gswitch prdiff gitcontributors gitsize gitconflicts gitignore gstash \
     grebase gopen gpr gitbranch-rename gitlog-graph gcleanup grecentbranch gcamend gdiffstage greview \
-    gstats gitarchive gtag gtoday dockernuke dockerclean-images dclean dockerlogs dsh dockersizes \
-    dimages k8sctx klogs kexec ktop kevents denv dbuild kns kdesc \
-    kport dstats dcup dcdown dhealth dvols dports krestart kscale kdel \
-    ksecret kcp gemclean rbver rboutdated rspecf m2size gradlesize jarinfo javaver \
-    mvntree pgc myc redisc pgdump dbforward serve todogrep basec colorconv \
-    tunnel bench diffdir openat worktree licensegen mkvite vitedev vitebuild viteclean \
-    reactcomp viteenv vitelint mkviteapi cronlist cronadd cronrm cronedit cronhuman cronnext \
-    apiwatch apimock apidiff curltime openapipp envgen envrequire envexport envmask envsync \
-    covreport gomodwhy goclean goupdate gobench gonew gowatch gorace gobuild goxbuild \
-    gocover-func goenv golist goversion gotest gomod-name govscan goimpl npmclean npmscripts \
-    npmoutdated npmsize nodeversion nvmuse tscheck npxrun npmglobal npmlink noderepl npmaudit \
-    nodeinfo npmdedup npmwatch venvcreate pyclean pyfreeze pipinstall pyversion pycheck pytest-run \
-    pywatch pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv myip localip killport \
-    portwho certcheck dnscheck httpstatus apihit flushdns weather tcpcheck shorten tlscheck \
-    portscan ipinfo pingcheck sshconfig headers proxy syncdir scpup passgen pubkey \
-    genssh b64e b64d urlencode urldecode hashfile genuuid jwtdecode dotenv-check mem \
-    cpu pidtree fkill now timer diskusage envdiff ports sysinfo cpuwatch \
-    memwatch svcstatus svcrestart jlogs note jsonpp envload ffind todo mkproject \
-    epoch diffjson retry cheat calc qr hist mktemplate envswitch openports \
-    speed sshcopy alias-list jenk-crumb jenk-build jenk-logs jenk-jobs gl-pipelines gl-trigger sharmory-update \
-    ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev devclean \
-    findreplace slugify codestats pathclean awswho awsprofile s3ls s3sync ec2ls ec2start \
-    ec2stop awslogs tfi tfp tfa tfd tffmt tfout tfws sharmory-doctor \
-    sharmory-setup sharmory-bench sharmory \
+    gstats gitarchive gtag gtoday ghchecks ghpr ghissues dockernuke dockerclean-images dclean \
+    dockerlogs dsh dockersizes dimages k8sctx klogs kexec ktop kevents denv \
+    dbuild kns kdesc kport dstats dcup dcdown dhealth dvols dports \
+    krestart kscale kdel ksecret kcp gemclean rbver rboutdated rspecf m2size \
+    gradlesize jarinfo javaver mvntree pgc myc redisc pgdump dbforward serve \
+    todogrep basec colorconv tunnel bench diffdir openat worktree licensegen mkvite \
+    vitedev vitebuild viteclean reactcomp viteenv vitelint mkviteapi cronlist cronadd cronrm \
+    cronedit cronhuman cronnext apiwatch apimock apidiff curltime openapipp envgen envrequire \
+    envexport envmask envsync covreport gomodwhy goclean goupdate gobench gonew gowatch \
+    gorace gobuild goxbuild gocover-func goenv golist goversion gotest gomod-name govscan \
+    goimpl npmclean npmscripts npmoutdated npmsize nodeversion nvmuse tscheck npxrun npmglobal \
+    npmlink noderepl npmaudit nodeinfo npmdedup npmwatch venvcreate pyclean pyfreeze pipinstall \
+    pyversion pycheck pytest-run pywatch pydeps pyupgrade pyrequirements-diff pyrun pyprofile pyvenv \
+    myip localip killport portwho certcheck dnscheck httpstatus apihit flushdns weather \
+    tcpcheck shorten tlscheck portscan ipinfo pingcheck sshconfig headers proxy syncdir \
+    scpup cidr dnsprop sshtunnel passgen pubkey genssh b64e b64d urlencode \
+    urldecode hashfile genuuid jwtdecode dotenv-check sslgen randhex mem cpu pidtree \
+    fkill now timer diskusage envdiff ports sysinfo cpuwatch memwatch svcstatus \
+    svcrestart jlogs note jsonpp envload ffind todo mkproject epoch diffjson \
+    retry cheat calc qr hist mktemplate envswitch openports speed sshcopy \
+    alias-list csvview json2yaml yaml2json jenk-crumb jenk-build jenk-logs jenk-jobs gl-pipelines gl-trigger \
+    sharmory-update ai gcommit-ai gai ollamals ollamastop corscheck jwtexpire webhook-dump killdev \
+    devclean findreplace slugify codestats pathclean awswho awsprofile s3ls s3sync ec2ls \
+    ec2start ec2stop awslogs tfi tfp tfa tfd tffmt tfout tfws \
+    sharmory-doctor sharmory-setup sharmory-bench sharmory \
     2>/dev/null; true
 
 # Current version — bump this on every release
@@ -918,6 +919,42 @@ gtoday() {
             echo "No baseline commit before midnight."
         fi
     fi
+}
+
+# Check or watch GitHub Actions CI status for the current branch
+# Usage: ghchecks [--watch]
+ghchecks() {
+    _sharmory_need gh || return 1
+    local branch
+    branch=$(git branch --show-current 2>/dev/null)
+    if [[ "$1" == "-w" || "$1" == "--watch" ]]; then
+        gh run watch
+    elif [[ -n "$branch" ]]; then
+        gh run list --branch "$branch" --limit 5
+    else
+        gh run list --limit 5
+    fi
+}
+
+# Create a GitHub Pull Request for the current branch
+# Usage: ghpr [--fill]
+ghpr() {
+    _sharmory_need gh || return 1
+    gh pr create "$@"
+}
+
+# Fuzzy-pick an open GitHub issue and create a branch for it
+# Usage: ghissues
+ghissues() {
+    _sharmory_need gh || return 1
+    _sharmory_need fzf || return 1
+    local picked num title slug
+    picked=$(gh issue list --limit 30 | fzf --prompt="issue> ")
+    [[ -z "$picked" ]] && return 0
+    num=$(printf '%s' "$picked" | awk '{print $1}' | tr -d '#')
+    title=$(printf '%s' "$picked" | cut -f2- | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
+    slug="issue-${num}${title:+-$title}"
+    git checkout -b "$slug"
 }
 #########################################################################
 # 3. DOCKER & KUBERNETES
@@ -2774,6 +2811,64 @@ scpup() {
         scp "$1" "$2"
     fi
 }
+
+# Subnet / CIDR calculator (network, broadcast, netmask, usable range, hosts)
+# Usage: cidr <ip/prefix>
+cidr() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: cidr <ip/prefix>  (e.g. 192.168.1.0/24)"
+        return 1
+    fi
+    _sharmory_need python3 || return 1
+    python3 -c "
+import ipaddress, sys
+try:
+    net = ipaddress.ip_network(sys.argv[1], strict=False)
+except ValueError as e:
+    print(f'Invalid CIDR: {e}')
+    sys.exit(1)
+print(f'Network   : {net.network_address}/{net.prefixlen}')
+if net.version == 4:
+    print(f'Netmask   : {net.netmask}')
+    print(f'Broadcast : {net.broadcast_address}')
+    hosts = list(net.hosts()) if net.num_addresses <= 65536 else None
+    if net.prefixlen <= 30:
+        first = net.network_address + 1
+        last = net.broadcast_address - 1
+        print(f'Usable    : {first} - {last} ({net.num_addresses - 2} hosts)')
+    else:
+        print(f'Addresses : {net.num_addresses}')
+else:
+    print(f'Addresses : {net.num_addresses}')
+" "$1"
+}
+
+# Compare DNS A record propagation across Cloudflare (1.1.1.1), Google (8.8.8.8), and Quad9 (9.9.9.9)
+# Usage: dnsprop <domain>
+dnsprop() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: dnsprop <domain>"
+        return 1
+    fi
+    _sharmory_need dig || return 1
+    local domain="$1" resolver res
+    for resolver in 1.1.1.1 8.8.8.8 9.9.9.9; do
+        res=$(dig +short @"$resolver" "$domain" A 2>/dev/null | tr '\n' ' ' | sed 's/ $//')
+        printf "%-10s -> %s\n" "$resolver" "${res:-(no A record)}"
+    done
+}
+
+# Open a quick SSH local port-forward tunnel
+# Usage: sshtunnel <local-port> <user@host> <remote-port>
+sshtunnel() {
+    if [[ -z "$1" || -z "$2" || -z "$3" ]]; then
+        echo "Usage: sshtunnel <local-port> <user@host> <remote-port>"
+        return 1
+    fi
+    _sharmory_need ssh || return 1
+    echo "Tunneling localhost:$1 -> $2 (127.0.0.1:$3) [Ctrl+C to stop]..."
+    ssh -N -L "${1}:127.0.0.1:${3}" "$2"
+}
 #########################################################################
 # 8. SECURITY & ENCODING
 #########################################################################
@@ -2932,6 +3027,35 @@ dotenv-check() {
     fi
 }
 
+
+# Generate a self-signed TLS certificate and private key for local dev
+# Usage: sslgen [domain]   defaults to localhost
+sslgen() {
+    local domain="${1:-localhost}"
+    _sharmory_need openssl || return 1
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -keyout "${domain}.key" -out "${domain}.crt" \
+        -days 365 -subj "/CN=${domain}" \
+        -addext "subjectAltName=DNS:${domain},IP:127.0.0.1" 2>/dev/null || \
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -keyout "${domain}.key" -out "${domain}.crt" \
+        -days 365 -subj "/CN=${domain}"
+    echo "Generated ${domain}.crt and ${domain}.key (valid 365 days)"
+}
+
+# Generate a random hex secret / API key (default 32 bytes = 64 hex chars)
+# Usage: randhex [bytes]
+randhex() {
+    local bytes="${1:-32}"
+    if command -v openssl &>/dev/null; then
+        openssl rand -hex "$bytes"
+    elif command -v python3 &>/dev/null; then
+        python3 -c "import secrets, sys; print(secrets.token_hex(int(sys.argv[1])))" "$bytes"
+    else
+        od -An -N "$bytes" -tx1 /dev/urandom | tr -d ' \n'
+        echo ""
+    fi
+}
 #########################################################################
 # 9. SYSTEM & PROCESS
 #########################################################################
@@ -3784,6 +3908,108 @@ alias-list() {
     done
 }
 
+
+# Pretty-print a CSV file as an aligned terminal table
+# Usage: csvview <file.csv>
+csvview() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: csvview <file.csv>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v python3 &>/dev/null; then
+        python3 -c "
+import csv, sys
+with open(sys.argv[1], newline='', encoding='utf-8') as f:
+    rows = list(csv.reader(f))
+if not rows:
+    sys.exit(0)
+widths = [max(len(r[i]) if i < len(r) else 0 for r in rows) for i in range(max(len(r) for r in rows))]
+for idx, r in enumerate(rows):
+    print('  '.join((r[i] if i < len(r) else '').ljust(widths[i]) for i in range(len(widths))))
+    if idx == 0:
+        print('  '.join('-' * w for w in widths))
+" "$1"
+    else
+        column -t -s, "$1"
+    fi
+}
+
+# Convert a JSON file to YAML
+# Usage: json2yaml <file.json>
+json2yaml() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: json2yaml <file.json>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v yq &>/dev/null; then
+        yq -P "$1"
+    else
+        _sharmory_need python3 || return 1
+        python3 -c "
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+try:
+    import yaml
+    print(yaml.safe_dump(data, sort_keys=False, default_flow_style=False), end='')
+except ImportError:
+    def emit(obj, indent=0):
+        pad = '  ' * indent
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, (dict, list)) and v:
+                    print(f'{pad}{k}:')
+                    emit(v, indent + 1)
+                else:
+                    print(f'{pad}{k}: {json.dumps(v)}')
+        elif isinstance(obj, list):
+            for item in obj:
+                if isinstance(item, (dict, list)):
+                    print(f'{pad}-')
+                    emit(item, indent + 1)
+                else:
+                    print(f'{pad}- {json.dumps(item)}')
+        else:
+            print(f'{pad}{json.dumps(obj)}')
+    emit(data)
+" "$1"
+    fi
+}
+
+# Convert a YAML file to JSON
+# Usage: yaml2json <file.yaml>
+yaml2json() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: yaml2json <file.yaml>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v yq &>/dev/null; then
+        yq -o=json "$1"
+    else
+        _sharmory_need python3 || return 1
+        python3 -c "
+import json, sys
+try:
+    import yaml
+except ImportError:
+    print('Requires yq or PyYAML (pip install pyyaml).', file=sys.stderr)
+    sys.exit(1)
+with open(sys.argv[1], encoding='utf-8') as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))
+" "$1"
+    fi
+}
 #########################################################################
 # 11. CI / JENKINS
 # (requires JENKINS_URL, JENKINS_USER, JENKINS_TOKEN env vars to be set)
@@ -4743,6 +4969,17 @@ _SHARMORY_REGISTRY=(
     'terraform^tfout^Print Terraform output values^tfout [name]^terraform'
     'terraform^tfws^Switch Terraform workspace (or fuzzy-pick with fzf)^tfws [workspace]^terraform,fzf'
     'git^gtoday^Today commits with shortstat and net diff summary since midnight^gtoday^git'
+    'git^ghchecks^Check or watch GitHub Actions CI status for current branch^ghchecks [--watch]^gh'
+    'git^ghpr^Create a GitHub Pull Request for the current branch^ghpr [--fill]^gh'
+    'git^ghissues^Fuzzy-pick an open GitHub issue and create a branch^ghissues^gh,fzf'
+    'net^cidr^Subnet / CIDR calculator (network, broadcast, range, hosts)^cidr <ip/prefix>^python3'
+    'net^dnsprop^Compare DNS A records across 1.1.1.1, 8.8.8.8, and 9.9.9.9^dnsprop <domain>^dig'
+    'net^sshtunnel^Open a quick SSH local port-forward tunnel^sshtunnel <local-port> <user@host> <remote-port>^ssh'
+    'security^sslgen^Generate a self-signed TLS certificate and key for local dev^sslgen [domain]^openssl'
+    'security^randhex^Generate a random hex secret or API key^randhex [bytes]^'
+    'prod^csvview^Pretty-print a CSV file as an aligned terminal table^csvview <file.csv>^'
+    'prod^json2yaml^Convert a JSON file to YAML^json2yaml <file.json>^yq,python3'
+    'prod^yaml2json^Convert a YAML file to JSON^yaml2json <file.yaml>^yq,python3'
 )
 
 _sharmory_parse_row() {

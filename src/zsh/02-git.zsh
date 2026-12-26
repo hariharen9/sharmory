@@ -410,3 +410,39 @@ gtoday() {
         fi
     fi
 }
+
+# Check or watch GitHub Actions CI status for the current branch
+# Usage: ghchecks [--watch]
+ghchecks() {
+    _sharmory_need gh || return 1
+    local branch
+    branch=$(git branch --show-current 2>/dev/null)
+    if [[ "$1" == "-w" || "$1" == "--watch" ]]; then
+        gh run watch
+    elif [[ -n "$branch" ]]; then
+        gh run list --branch "$branch" --limit 5
+    else
+        gh run list --limit 5
+    fi
+}
+
+# Create a GitHub Pull Request for the current branch
+# Usage: ghpr [--fill]
+ghpr() {
+    _sharmory_need gh || return 1
+    gh pr create "$@"
+}
+
+# Fuzzy-pick an open GitHub issue and create a branch for it
+# Usage: ghissues
+ghissues() {
+    _sharmory_need gh || return 1
+    _sharmory_need fzf || return 1
+    local picked num title slug
+    picked=$(gh issue list --limit 30 | fzf --prompt="issue> ")
+    [[ -z "$picked" ]] && return 0
+    num=$(printf '%s' "$picked" | awk '{print $1}' | tr -d '#')
+    title=$(printf '%s' "$picked" | cut -f2- | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-40)
+    slug="issue-${num}${title:+-$title}"
+    git checkout -b "$slug"
+}

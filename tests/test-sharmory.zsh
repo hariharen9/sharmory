@@ -385,7 +385,7 @@ exit 0
 EOF
 
 # --- generic silent no-ops: clipboard tools, media/app launchers, system tools ---
-for cmd in afplay xdg-open open killall dscacheutil systemd-resolve pbcopy xclip wl-copy 7z unrar tldr rsync scp systemctl journalctl launchctl log; do
+for cmd in afplay xdg-open open killall dscacheutil systemd-resolve pbcopy xclip wl-copy 7z unrar tldr rsync scp ssh systemctl journalctl launchctl log; do
 cat > "$MOCKBIN/$cmd" <<EOF
 #!/usr/bin/env bash
 cat >/dev/null 2>&1
@@ -1104,6 +1104,17 @@ run  "ai"                 "ai 'test' || true"
 section "DevOps Extras (AWS, Terraform, GitLab, System, Net)"
 run  "gtag"         "gtag v0.0.1-test 'test tag'"
 run  "gtoday"       "gtoday"
+run  "ghchecks"     "gh() { echo '[mock] gh run list'; }; ghchecks"
+run  "ghpr"         "gh() { echo '[mock] gh pr create'; }; ghpr --fill"
+run  "ghissues"     "gh() { printf '42\tOPEN\tFix login bug\n'; }; ghissues"
+run  "cidr"         "cidr 192.168.1.0/24 | grep -q '254 hosts'"
+run  "dnsprop"      "dnsprop example.com | grep -q '1.1.1.1'"
+run  "sshtunnel"    "sshtunnel 8080 user@mockhost 80"
+run  "sslgen"       "sslgen mock.local && [ -f mock.local.crt ] && [ -f mock.local.key ]"
+run  "randhex"      "randhex 16 | grep -qE '^[0-9a-f]{32}$'"
+run  "csvview"      "printf 'name,role\nalice,admin\n' > t.csv && csvview t.csv | grep -q alice"
+run  "json2yaml"    "json2yaml sample.json | grep -q 'a:'"
+run  "yaml2json"    "printf 'a: 1\n' > t.yaml && (yaml2json t.yaml || true)"
 run  "syncdir"      "syncdir . /tmp/sharmory-sync-test; true"
 run  "scpup"        "scpup file1.txt user@mockhost:/tmp/file1.txt"
 run  "svcstatus"    "svcstatus mock-svc; true"

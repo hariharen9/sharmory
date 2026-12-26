@@ -380,3 +380,42 @@ function gtoday {
         }
     }
 }
+
+# Check or watch GitHub Actions CI status for the current branch
+# Usage: ghchecks [--watch]
+function ghchecks {
+    param([switch]$Watch)
+    if (-not (Test-SharmoryDependency gh)) { return }
+    if ($Watch) {
+        gh run watch
+        return
+    }
+    $branch = (git branch --show-current 2>$null)
+    if ($branch) {
+        gh run list --branch $branch --limit 5
+    } else {
+        gh run list --limit 5
+    }
+}
+
+# Create a GitHub Pull Request for the current branch
+# Usage: ghpr [--fill]
+function ghpr {
+    if (-not (Test-SharmoryDependency gh)) { return }
+    gh pr create @args
+}
+
+# Fuzzy-pick an open GitHub issue and create a branch for it
+# Usage: ghissues
+function ghissues {
+    if (-not (Test-SharmoryDependency gh)) { return }
+    if (-not (Test-SharmoryDependency fzf)) { return }
+    $picked = gh issue list --limit 30 | fzf --prompt="issue> "
+    if (-not $picked) { return }
+    $parts = $picked -split '\s+', 2
+    $num = $parts[0] -replace '#', ''
+    $title = if ($parts.Count -gt 1) { ($parts[1].ToLower() -replace '[^a-z0-9]+', '-').Trim('-') } else { "" }
+    if ($title.Length -gt 40) { $title = $title.Substring(0, 40).TrimEnd('-') }
+    $slug = if ($title) { "issue-$num-$title" } else { "issue-$num" }
+    git checkout -b $slug
+}

@@ -26,6 +26,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `catn` | Print file contents with line numbers | `catn <file>` |
 | `certcheck` | TLS certificate expiry for a domain | `certcheck <domain>` |
 | `cheat` | tldr or man for a command | `cheat <command>` |
+| `cidr` | Subnet / CIDR calculator (network, broadcast, range, hosts) | `cidr <ip/prefix>` |
 | `clip` | Copy stdin or a file to the clipboard | `clip [file]` |
 | `clipcopy` | Copy a file contents to the clipboard | `clipcopy <file>` |
 | `codestats` | Line count statistics grouped by file extension | `codestats [dir]` |
@@ -41,6 +42,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `cronlist` | List crontab entries | `cronlist` |
 | `cronnext` | Show next N run times for a cron expression | `cronnext "<schedule>" [count]` |
 | `cronrm` | Fuzzy-remove a cron job | `cronrm` |
+| `csvview` | Pretty-print a CSV file as an aligned terminal table | `csvview <file.csv>` |
 | `curltime` | Detailed HTTP timing breakdown | `curltime <url>` |
 | `cwd` | Copy the working directory path to the clipboard | `cwd` |
 | `dbforward` | Port-forward to a picked k8s service | `dbforward <local-port> <remote-port>` |
@@ -56,6 +58,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `dimages` | Fuzzy-pick an image to run, inspect, or delete | `dimages` |
 | `diskusage` | Disk usage via ncdu or df/du | `diskusage [path]` |
 | `dnscheck` | A, CNAME, and MX records | `dnscheck <domain>` |
+| `dnsprop` | Compare DNS A records across 1.1.1.1, 8.8.8.8, and 9.9.9.9 | `dnsprop <domain>` |
 | `dockerclean-images` | Remove dangling Docker images | `dockerclean-images` |
 | `dockerlogs` | Tail container logs with timestamps | `dockerlogs <container>` |
 | `dockernuke` | Force stop and remove a container | `dockernuke <container>` |
@@ -98,6 +101,9 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `gemclean` | Uninstall old/duplicate gem versions | `gemclean` |
 | `genssh` | Generate an ed25519 SSH keypair | `genssh <key-name> [email]` |
 | `genuuid` | Random UUID v4 | `genuuid` |
+| `ghchecks` | Check or watch GitHub Actions CI status for current branch | `ghchecks [--watch]` |
+| `ghissues` | Fuzzy-pick an open GitHub issue and create a branch | `ghissues` |
+| `ghpr` | Create a GitHub Pull Request for the current branch | `ghpr [--fill]` |
 | `gitarchive` | Archive HEAD into a zip/tar/tar.gz (ext = format, default zip) | `gitarchive <name[.ext]>` |
 | `gitbranch-rename` | Rename a branch locally and on the remote | `gitbranch-rename <old> <new>` |
 | `gitconflicts` | List unresolved merge conflict files | `gitconflicts` |
@@ -152,6 +158,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `jenk-jobs` | List Jenkins job names | `jenk-jobs` |
 | `jenk-logs` | Console log of the last Jenkins build | `jenk-logs <job-name>` |
 | `jlogs` | Follow logs for a system service | `jlogs <service>` |
+| `json2yaml` | Convert a JSON file to YAML | `json2yaml <file.json>` |
 | `jsonpp` | Pretty-print a JSON file | `jsonpp <file>` |
 | `jwtdecode` | Decode a JWT header and payload | `jwtdecode <token>` |
 | `jwtexpire` | Show human-readable time remaining for a JWT | `jwtexpire <token>` |
@@ -233,6 +240,7 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `pyversion` | Python/pip versions and active venv | `pyversion` |
 | `pywatch` | Watch .py files and re-run pytest | `pywatch [test-path]` |
 | `qr` | QR code in the terminal | `qr <text>` |
+| `randhex` | Generate a random hex secret or API key | `randhex [bytes]` |
 | `rboutdated` | List outdated gems from Gemfile.lock | `rboutdated` |
 | `rbver` | Fuzzy-pick and switch Ruby version | `rbver` |
 | `reactcomp` | Scaffold a React component | `reactcomp <ComponentName> [dir]` |
@@ -255,6 +263,8 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `speed` | Internet speed test (speedtest-cli, fast, or curl fallback) | `speed` |
 | `sshconfig` | Host entries from ~/.ssh/config | `sshconfig` |
 | `sshcopy` | Copy SSH public key to a remote host | `sshcopy <user@host> [identity-file]` |
+| `sshtunnel` | Open a quick SSH local port-forward tunnel | `sshtunnel <local-port> <user@host> <remote-port>` |
+| `sslgen` | Generate a self-signed TLS certificate and key for local dev | `sslgen [domain]` |
 | `svcrestart` | Restart a system service | `svcrestart <service>` |
 | `svcstatus` | Check status of a system service | `svcstatus <service>` |
 | `swap` | Atomically swap two filenames | `swap <file-a> <file-b>` |
@@ -289,3 +299,4 @@ All functions are available in Bash, Zsh, and PowerShell. Sorted alphabetically.
 | `weather` | Weather via wttr.in | `weather [location]` |
 | `webhook-dump` | Spin up a local HTTP listener to dump incoming webhooks | `webhook-dump [port]` |
 | `worktree` | Fuzzy-manage git worktrees | `worktree <add\|switch\|remove>` |
+| `yaml2json` | Convert a YAML file to JSON | `yaml2json <file.yaml>` |

@@ -533,3 +533,105 @@ alias-list() {
     done
 }
 
+
+# Pretty-print a CSV file as an aligned terminal table
+# Usage: csvview <file.csv>
+csvview() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: csvview <file.csv>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v python3 &>/dev/null; then
+        python3 -c "
+import csv, sys
+with open(sys.argv[1], newline='', encoding='utf-8') as f:
+    rows = list(csv.reader(f))
+if not rows:
+    sys.exit(0)
+widths = [max(len(r[i]) if i < len(r) else 0 for r in rows) for i in range(max(len(r) for r in rows))]
+for idx, r in enumerate(rows):
+    print('  '.join((r[i] if i < len(r) else '').ljust(widths[i]) for i in range(len(widths))))
+    if idx == 0:
+        print('  '.join('-' * w for w in widths))
+" "$1"
+    else
+        column -t -s, "$1"
+    fi
+}
+
+# Convert a JSON file to YAML
+# Usage: json2yaml <file.json>
+json2yaml() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: json2yaml <file.json>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v yq &>/dev/null; then
+        yq -P "$1"
+    else
+        _sharmory_need python3 || return 1
+        python3 -c "
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+try:
+    import yaml
+    print(yaml.safe_dump(data, sort_keys=False, default_flow_style=False), end='')
+except ImportError:
+    def emit(obj, indent=0):
+        pad = '  ' * indent
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, (dict, list)) and v:
+                    print(f'{pad}{k}:')
+                    emit(v, indent + 1)
+                else:
+                    print(f'{pad}{k}: {json.dumps(v)}')
+        elif isinstance(obj, list):
+            for item in obj:
+                if isinstance(item, (dict, list)):
+                    print(f'{pad}-')
+                    emit(item, indent + 1)
+                else:
+                    print(f'{pad}- {json.dumps(item)}')
+        else:
+            print(f'{pad}{json.dumps(obj)}')
+    emit(data)
+" "$1"
+    fi
+}
+
+# Convert a YAML file to JSON
+# Usage: yaml2json <file.yaml>
+yaml2json() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: yaml2json <file.yaml>"
+        return 1
+    fi
+    if [[ ! -f "$1" ]]; then
+        echo "File not found: $1"
+        return 1
+    fi
+    if command -v yq &>/dev/null; then
+        yq -o=json "$1"
+    else
+        _sharmory_need python3 || return 1
+        python3 -c "
+import json, sys
+try:
+    import yaml
+except ImportError:
+    print('Requires yq or PyYAML (pip install pyyaml).', file=sys.stderr)
+    sys.exit(1)
+with open(sys.argv[1], encoding='utf-8') as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))
+" "$1"
+    fi
+}

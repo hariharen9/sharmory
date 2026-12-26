@@ -1,4 +1,4 @@
-﻿#requires -version 5.1
+#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -233,6 +233,7 @@ function terraform {
 }
 function rsync { Write-Host "[mock] rsync $args" }
 function scp { Write-Host "[mock] scp $args" }
+function ssh { Write-Host "[mock] ssh $args" }
 function Get-Service { param([string]$Name) [PSCustomObject]@{ Name = $Name; Status = "Running"; StartType = "Automatic" } }
 function Restart-Service { param([string]$Name) Write-Host "[mock] Restart-Service $Name" }
 function Get-WinEvent { param($LogName, $MaxEvents) @() }
@@ -922,6 +923,42 @@ Invoke-SharmoryTest "ai" {
 Write-Host "-- DevOps Extras (AWS, Terraform, GitLab, System, Net) --"
 Invoke-SharmoryTest "gtag"         { gtag "v0.0.1-test" "test tag" }
 Invoke-SharmoryTest "gtoday"       { gtoday }
+Invoke-SharmoryTest "ghchecks"     { function gh { Write-Host "[mock] gh $args" }; ghchecks }
+Invoke-SharmoryTest "ghpr"         { function gh { Write-Host "[mock] gh $args" }; ghpr --fill }
+Invoke-SharmoryTest "ghissues"     { function gh { "42`tOPEN`tFix login bug" }; ghissues }
+Invoke-SharmoryTest "cidr"         {
+    $out = cidr "192.168.1.0/24" | Out-String
+    if ($out -notmatch "254 hosts") { throw "unexpected cidr output: $out" }
+}
+Invoke-SharmoryTest "dnsprop"      {
+    $out = dnsprop "example.com" | Out-String
+    if ($out -notmatch "1\.1\.1\.1") { throw "missing 1.1.1.1" }
+}
+Invoke-SharmoryTest "sshtunnel"    { sshtunnel 8080 "user@mockhost" 80 }
+Invoke-SharmoryTest "sslgen"       {
+    function openssl { "" | Set-Content "mock.local.crt"; "" | Set-Content "mock.local.key" }
+    sslgen "mock.local"
+}
+Invoke-SharmoryTest "randhex"      {
+    $h = randhex 16
+    if ($h -notmatch '^[0-9a-f]{32}$') { throw "unexpected hex: $h" }
+}
+Invoke-SharmoryTest "csvview"      {
+    "name,role`nalice,admin" | Set-Content "t.csv"
+    $out = csvview "t.csv" | Out-String
+    Remove-Item "t.csv" -ErrorAction SilentlyContinue
+    if ($out -notmatch "alice") { throw "missing alice" }
+}
+Invoke-SharmoryTest "json2yaml"    {
+    '{"a":1}' | Set-Content "j2y.json"
+    $out = json2yaml "j2y.json" | Out-String
+    Remove-Item "j2y.json" -ErrorAction SilentlyContinue
+}
+Invoke-SharmoryTest "yaml2json"    {
+    "a: 1" | Set-Content "y2j.yaml"
+    yaml2json "y2j.yaml" | Out-Null
+    Remove-Item "y2j.yaml" -ErrorAction SilentlyContinue
+}
 Invoke-SharmoryTest "syncdir"      { syncdir "." "$Sandbox\sync-dest" }
 Invoke-SharmoryTest "scpup"        { scpup "file1.txt" "user@mockhost:/tmp/file1.txt" }
 Invoke-SharmoryTest "svcstatus"    { svcstatus "mock-svc" }

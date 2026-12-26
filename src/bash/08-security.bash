@@ -156,3 +156,32 @@ dotenv-check() {
     fi
 }
 
+
+# Generate a self-signed TLS certificate and private key for local dev
+# Usage: sslgen [domain]   defaults to localhost
+sslgen() {
+    local domain="${1:-localhost}"
+    _sharmory_need openssl || return 1
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -keyout "${domain}.key" -out "${domain}.crt" \
+        -days 365 -subj "/CN=${domain}" \
+        -addext "subjectAltName=DNS:${domain},IP:127.0.0.1" 2>/dev/null || \
+    openssl req -x509 -newkey rsa:2048 -nodes \
+        -keyout "${domain}.key" -out "${domain}.crt" \
+        -days 365 -subj "/CN=${domain}"
+    echo "Generated ${domain}.crt and ${domain}.key (valid 365 days)"
+}
+
+# Generate a random hex secret / API key (default 32 bytes = 64 hex chars)
+# Usage: randhex [bytes]
+randhex() {
+    local bytes="${1:-32}"
+    if command -v openssl &>/dev/null; then
+        openssl rand -hex "$bytes"
+    elif command -v python3 &>/dev/null; then
+        python3 -c "import secrets, sys; print(secrets.token_hex(int(sys.argv[1])))" "$bytes"
+    else
+        od -An -N "$bytes" -tx1 /dev/urandom | tr -d ' \n'
+        echo ""
+    fi
+}

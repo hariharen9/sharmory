@@ -310,3 +310,68 @@ function scpup {
         scp $LocalPath $RemoteDest
     }
 }
+
+# Subnet / CIDR calculator (network, broadcast, netmask, usable range, hosts)
+# Usage: cidr <ip/prefix>
+function cidr {
+    param([Parameter(Mandatory)][string]$Cidr)
+    if ($Cidr -notmatch '^(\d+\.\d+\.\d+\.\d+)/(\d+)$') {
+        Write-Host "Invalid CIDR (expected IPv4/prefix, e.g. 192.168.1.0/24)"
+        return
+    }
+    $ipStr = $Matches[1]
+    $prefix = [int]$Matches[2]
+    if ($prefix -lt 0 -or $prefix -gt 32) {
+        Write-Host "Invalid prefix length: $prefix"
+        return
+    }
+    $bytes = ([System.Net.IPAddress]::Parse($ipStr)).GetAddressBytes()
+    [array]::Reverse($bytes)
+    $ipInt = [BitConverter]::ToUInt32($bytes, 0)
+    $allOnes = [uint64]4294967295
+    $maskInt = if ($prefix -eq 0) { [uint32]0 } else { [uint32](($allOnes -shl (32 - $prefix)) -band $allOnes) }
+    $netInt = $ipInt -band $maskInt
+    $bcastInt = $netInt -bor ([uint32]($allOnes -bxor [uint64]$maskInt))
+
+    $toIp = {
+        param([uint32]$v)
+        $b = [BitConverter]::GetBytes($v)
+        [array]::Reverse($b)
+        ([System.Net.IPAddress]::new($b)).ToString()
+    }
+
+    Write-Output ("Network   : {0}/{1}" -f (& $toIp $netInt), $prefix)
+    Write-Output ("Netmask   : {0}" -f (& $toIp $maskInt))
+    Write-Output ("Broadcast : {0}" -f (& $toIp $bcastInt))
+    $total = [math]::Pow(2, 32 - $prefix)
+    if ($prefix -le 30) {
+        Write-Output ("Usable    : {0} - {1} ({2} hosts)" -f (& $toIp ($netInt + 1)), (& $toIp ($bcastInt - 1)), ($total - 2))
+    } else {
+        Write-Output ("Addresses : {0}" -f $total)
+    }
+}
+
+# Compare DNS A record propagation across 1.1.1.1, 8.8.8.8, and 9.9.9.9
+# Usage: dnsprop <domain>
+function dnsprop {
+    param([Parameter(Mandatory)][string]$Domain)
+    foreach ($resolver in @("1.1.1.1", "8.8.8.8", "9.9.9.9")) {
+        $ans = (Resolve-DnsName -Name $Domain -Type A -Server $resolver -ErrorAction SilentlyContinue |
+            Where-Object { $_.IPAddress } | Select-Object -ExpandProperty IPAddress) -join " "
+        if (-not $ans) { $ans = "(no A record)" }
+        Write-Output ("{0,-10} -> {1}" -f $resolver, $ans)
+    }
+}
+
+# Open a quick SSH local port-forward tunnel
+# Usage: sshtunnel <local-port> <user@host> <remote-port>
+function sshtunnel {
+    param(
+        [Parameter(Mandatory)][int]$LocalPort,
+        [Parameter(Mandatory)][string]$TargetHost,
+        [Parameter(Mandatory)][int]$RemotePort
+    )
+    if (-not (Test-SharmoryDependency ssh)) { return }
+    Write-Host "Tunneling localhost:$LocalPort -> $TargetHost (127.0.0.1:$RemotePort) [Ctrl+C to stop]..."
+    ssh -N -L "${LocalPort}:127.0.0.1:${RemotePort}" $TargetHost
+}

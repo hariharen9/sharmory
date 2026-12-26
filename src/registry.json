@@ -1981,6 +1981,83 @@
       "description": "Today commits with shortstat and net diff summary since midnight",
       "usage": "gtoday",
       "deps": "git"
+    },
+    {
+      "category": "git",
+      "name": "ghchecks",
+      "description": "Check or watch GitHub Actions CI status for current branch",
+      "usage": "ghchecks [--watch]",
+      "deps": "gh"
+    },
+    {
+      "category": "git",
+      "name": "ghpr",
+      "description": "Create a GitHub Pull Request for the current branch",
+      "usage": "ghpr [--fill]",
+      "deps": "gh"
+    },
+    {
+      "category": "git",
+      "name": "ghissues",
+      "description": "Fuzzy-pick an open GitHub issue and create a branch",
+      "usage": "ghissues",
+      "deps": "gh,fzf"
+    },
+    {
+      "category": "net",
+      "name": "cidr",
+      "description": "Subnet / CIDR calculator (network, broadcast, range, hosts)",
+      "usage": "cidr <ip/prefix>",
+      "deps": "python3"
+    },
+    {
+      "category": "net",
+      "name": "dnsprop",
+      "description": "Compare DNS A records across 1.1.1.1, 8.8.8.8, and 9.9.9.9",
+      "usage": "dnsprop <domain>",
+      "deps": "dig"
+    },
+    {
+      "category": "net",
+      "name": "sshtunnel",
+      "description": "Open a quick SSH local port-forward tunnel",
+      "usage": "sshtunnel <local-port> <user@host> <remote-port>",
+      "deps": "ssh"
+    },
+    {
+      "category": "security",
+      "name": "sslgen",
+      "description": "Generate a self-signed TLS certificate and key for local dev",
+      "usage": "sslgen [domain]",
+      "deps": "openssl"
+    },
+    {
+      "category": "security",
+      "name": "randhex",
+      "description": "Generate a random hex secret or API key",
+      "usage": "randhex [bytes]",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "csvview",
+      "description": "Pretty-print a CSV file as an aligned terminal table",
+      "usage": "csvview <file.csv>",
+      "deps": ""
+    },
+    {
+      "category": "prod",
+      "name": "json2yaml",
+      "description": "Convert a JSON file to YAML",
+      "usage": "json2yaml <file.json>",
+      "deps": "yq,python3"
+    },
+    {
+      "category": "prod",
+      "name": "yaml2json",
+      "description": "Convert a YAML file to JSON",
+      "usage": "yaml2json <file.yaml>",
+      "deps": "yq,python3"
     }
   ]
 }

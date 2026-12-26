@@ -140,3 +140,29 @@ function dotenv-check {
     }
 }
 
+
+# Generate a self-signed TLS certificate and private key for local dev
+# Usage: sslgen [domain]   defaults to localhost
+function sslgen {
+    param([string]$Domain = "localhost")
+    if (Get-Command openssl -ErrorAction SilentlyContinue) {
+        openssl req -x509 -newkey rsa:2048 -nodes `
+            -keyout "$Domain.key" -out "$Domain.crt" `
+            -days 365 -subj "/CN=$Domain"
+        Write-Host "Generated $Domain.crt and $Domain.key (valid 365 days)"
+    } else {
+        $cert = New-SelfSignedCertificate -DnsName $Domain, "127.0.0.1" -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddDays(365)
+        Export-Certificate -Cert $cert -FilePath "$Domain.cer" | Out-Null
+        Write-Host "Generated $Domain.cer (Windows CertStore thumbprint: $($cert.Thumbprint))"
+    }
+}
+
+# Generate a random hex secret / API key (default 32 bytes = 64 hex chars)
+# Usage: randhex [bytes]
+function randhex {
+    param([int]$Bytes = 32)
+    $buf = New-Object byte[] $Bytes
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($buf)
+    ($buf | ForEach-Object { $_.ToString("x2") }) -join ""
+}

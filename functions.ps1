@@ -736,6 +736,45 @@ function gtoday {
         }
     }
 }
+
+# Check or watch GitHub Actions CI status for the current branch
+# Usage: ghchecks [--watch]
+function ghchecks {
+    param([switch]$Watch)
+    if (-not (Test-SharmoryDependency gh)) { return }
+    if ($Watch) {
+        gh run watch
+        return
+    }
+    $branch = (git branch --show-current 2>$null)
+    if ($branch) {
+        gh run list --branch $branch --limit 5
+    } else {
+        gh run list --limit 5
+    }
+}
+
+# Create a GitHub Pull Request for the current branch
+# Usage: ghpr [--fill]
+function ghpr {
+    if (-not (Test-SharmoryDependency gh)) { return }
+    gh pr create @args
+}
+
+# Fuzzy-pick an open GitHub issue and create a branch for it
+# Usage: ghissues
+function ghissues {
+    if (-not (Test-SharmoryDependency gh)) { return }
+    if (-not (Test-SharmoryDependency fzf)) { return }
+    $picked = gh issue list --limit 30 | fzf --prompt="issue> "
+    if (-not $picked) { return }
+    $parts = $picked -split '\s+', 2
+    $num = $parts[0] -replace '#', ''
+    $title = if ($parts.Count -gt 1) { ($parts[1].ToLower() -replace '[^a-z0-9]+', '-').Trim('-') } else { "" }
+    if ($title.Length -gt 40) { $title = $title.Substring(0, 40).TrimEnd('-') }
+    $slug = if ($title) { "issue-$num-$title" } else { "issue-$num" }
+    git checkout -b $slug
+}
 #########################################################################
 # 3. DOCKER & KUBERNETES
 #########################################################################
@@ -2490,6 +2529,71 @@ function scpup {
         scp $LocalPath $RemoteDest
     }
 }
+
+# Subnet / CIDR calculator (network, broadcast, netmask, usable range, hosts)
+# Usage: cidr <ip/prefix>
+function cidr {
+    param([Parameter(Mandatory)][string]$Cidr)
+    if ($Cidr -notmatch '^(\d+\.\d+\.\d+\.\d+)/(\d+)$') {
+        Write-Host "Invalid CIDR (expected IPv4/prefix, e.g. 192.168.1.0/24)"
+        return
+    }
+    $ipStr = $Matches[1]
+    $prefix = [int]$Matches[2]
+    if ($prefix -lt 0 -or $prefix -gt 32) {
+        Write-Host "Invalid prefix length: $prefix"
+        return
+    }
+    $bytes = ([System.Net.IPAddress]::Parse($ipStr)).GetAddressBytes()
+    [array]::Reverse($bytes)
+    $ipInt = [BitConverter]::ToUInt32($bytes, 0)
+    $allOnes = [uint64]4294967295
+    $maskInt = if ($prefix -eq 0) { [uint32]0 } else { [uint32](($allOnes -shl (32 - $prefix)) -band $allOnes) }
+    $netInt = $ipInt -band $maskInt
+    $bcastInt = $netInt -bor ([uint32]($allOnes -bxor [uint64]$maskInt))
+
+    $toIp = {
+        param([uint32]$v)
+        $b = [BitConverter]::GetBytes($v)
+        [array]::Reverse($b)
+        ([System.Net.IPAddress]::new($b)).ToString()
+    }
+
+    Write-Output ("Network   : {0}/{1}" -f (& $toIp $netInt), $prefix)
+    Write-Output ("Netmask   : {0}" -f (& $toIp $maskInt))
+    Write-Output ("Broadcast : {0}" -f (& $toIp $bcastInt))
+    $total = [math]::Pow(2, 32 - $prefix)
+    if ($prefix -le 30) {
+        Write-Output ("Usable    : {0} - {1} ({2} hosts)" -f (& $toIp ($netInt + 1)), (& $toIp ($bcastInt - 1)), ($total - 2))
+    } else {
+        Write-Output ("Addresses : {0}" -f $total)
+    }
+}
+
+# Compare DNS A record propagation across 1.1.1.1, 8.8.8.8, and 9.9.9.9
+# Usage: dnsprop <domain>
+function dnsprop {
+    param([Parameter(Mandatory)][string]$Domain)
+    foreach ($resolver in @("1.1.1.1", "8.8.8.8", "9.9.9.9")) {
+        $ans = (Resolve-DnsName -Name $Domain -Type A -Server $resolver -ErrorAction SilentlyContinue |
+            Where-Object { $_.IPAddress } | Select-Object -ExpandProperty IPAddress) -join " "
+        if (-not $ans) { $ans = "(no A record)" }
+        Write-Output ("{0,-10} -> {1}" -f $resolver, $ans)
+    }
+}
+
+# Open a quick SSH local port-forward tunnel
+# Usage: sshtunnel <local-port> <user@host> <remote-port>
+function sshtunnel {
+    param(
+        [Parameter(Mandatory)][int]$LocalPort,
+        [Parameter(Mandatory)][string]$TargetHost,
+        [Parameter(Mandatory)][int]$RemotePort
+    )
+    if (-not (Test-SharmoryDependency ssh)) { return }
+    Write-Host "Tunneling localhost:$LocalPort -> $TargetHost (127.0.0.1:$RemotePort) [Ctrl+C to stop]..."
+    ssh -N -L "${LocalPort}:127.0.0.1:${RemotePort}" $TargetHost
+}
 #########################################################################
 # 8. SECURITY & ENCODING
 #########################################################################
@@ -2632,6 +2736,32 @@ function dotenv-check {
     }
 }
 
+
+# Generate a self-signed TLS certificate and private key for local dev
+# Usage: sslgen [domain]   defaults to localhost
+function sslgen {
+    param([string]$Domain = "localhost")
+    if (Get-Command openssl -ErrorAction SilentlyContinue) {
+        openssl req -x509 -newkey rsa:2048 -nodes `
+            -keyout "$Domain.key" -out "$Domain.crt" `
+            -days 365 -subj "/CN=$Domain"
+        Write-Host "Generated $Domain.crt and $Domain.key (valid 365 days)"
+    } else {
+        $cert = New-SelfSignedCertificate -DnsName $Domain, "127.0.0.1" -CertStoreLocation "Cert:\CurrentUser\My" -NotAfter (Get-Date).AddDays(365)
+        Export-Certificate -Cert $cert -FilePath "$Domain.cer" | Out-Null
+        Write-Host "Generated $Domain.cer (Windows CertStore thumbprint: $($cert.Thumbprint))"
+    }
+}
+
+# Generate a random hex secret / API key (default 32 bytes = 64 hex chars)
+# Usage: randhex [bytes]
+function randhex {
+    param([int]$Bytes = 32)
+    $buf = New-Object byte[] $Bytes
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($buf)
+    ($buf | ForEach-Object { $_.ToString("x2") }) -join ""
+}
 #########################################################################
 # 9. SYSTEM & PROCESS
 #########################################################################
@@ -3298,6 +3428,96 @@ function alias-list {
     }
 }
 
+
+# Pretty-print a CSV file as an aligned terminal table
+# Usage: csvview <file.csv>
+function csvview {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    Import-Csv $Path | Format-Table -AutoSize
+}
+
+# Convert a JSON file to YAML
+# Usage: json2yaml <file.json>
+function json2yaml {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    if (Get-Command yq -ErrorAction SilentlyContinue) {
+        yq -P $Path
+        return
+    }
+    $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" }
+          elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" }
+          else { $null }
+    if (-not $py) {
+        Write-Host "[!] Requires 'yq' or Python." -ForegroundColor Yellow
+        return
+    }
+    & $py -c "
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+try:
+    import yaml
+    print(yaml.safe_dump(data, sort_keys=False, default_flow_style=False), end='')
+except ImportError:
+    def emit(obj, indent=0):
+        pad = '  ' * indent
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, (dict, list)) and v:
+                    print(f'{pad}{k}:')
+                    emit(v, indent + 1)
+                else:
+                    print(f'{pad}{k}: {json.dumps(v)}')
+        elif isinstance(obj, list):
+            for item in obj:
+                if isinstance(item, (dict, list)):
+                    print(f'{pad}-')
+                    emit(item, indent + 1)
+                else:
+                    print(f'{pad}- {json.dumps(item)}')
+        else:
+            print(f'{pad}{json.dumps(obj)}')
+    emit(data)
+" $Path
+}
+
+# Convert a YAML file to JSON
+# Usage: yaml2json <file.yaml>
+function yaml2json {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    if (Get-Command yq -ErrorAction SilentlyContinue) {
+        yq -o=json $Path
+        return
+    }
+    $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" }
+          elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" }
+          else { $null }
+    if (-not $py) {
+        Write-Host "[!] Requires 'yq' or Python with PyYAML." -ForegroundColor Yellow
+        return
+    }
+    & $py -c "
+import json, sys
+try:
+    import yaml
+except ImportError:
+    print('Requires yq or PyYAML (pip install pyyaml).', file=sys.stderr)
+    sys.exit(1)
+with open(sys.argv[1], encoding='utf-8') as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))
+" $Path
+}
 #########################################################################
 # 11. CI / JENKINS
 # (requires $env:JENKINS_URL, $env:JENKINS_USER, $env:JENKINS_TOKEN to be set)
@@ -4270,6 +4490,17 @@ function Get-SharmoryRegistry {
         [pscustomobject]@{ Category = "terraform"; Name = "tfout"; Description = "Print Terraform output values"; Usage = "tfout [name]"; Deps = "terraform" }
         [pscustomobject]@{ Category = "terraform"; Name = "tfws"; Description = "Switch Terraform workspace (or fuzzy-pick with fzf)"; Usage = "tfws [workspace]"; Deps = "terraform,fzf" }
         [pscustomobject]@{ Category = "git"; Name = "gtoday"; Description = "Today commits with shortstat and net diff summary since midnight"; Usage = "gtoday"; Deps = "git" }
+        [pscustomobject]@{ Category = "git"; Name = "ghchecks"; Description = "Check or watch GitHub Actions CI status for current branch"; Usage = "ghchecks [--watch]"; Deps = "gh" }
+        [pscustomobject]@{ Category = "git"; Name = "ghpr"; Description = "Create a GitHub Pull Request for the current branch"; Usage = "ghpr [--fill]"; Deps = "gh" }
+        [pscustomobject]@{ Category = "git"; Name = "ghissues"; Description = "Fuzzy-pick an open GitHub issue and create a branch"; Usage = "ghissues"; Deps = "gh,fzf" }
+        [pscustomobject]@{ Category = "net"; Name = "cidr"; Description = "Subnet / CIDR calculator (network, broadcast, range, hosts)"; Usage = "cidr <ip/prefix>"; Deps = "python3" }
+        [pscustomobject]@{ Category = "net"; Name = "dnsprop"; Description = "Compare DNS A records across 1.1.1.1, 8.8.8.8, and 9.9.9.9"; Usage = "dnsprop <domain>"; Deps = "dig" }
+        [pscustomobject]@{ Category = "net"; Name = "sshtunnel"; Description = "Open a quick SSH local port-forward tunnel"; Usage = "sshtunnel <local-port> <user@host> <remote-port>"; Deps = "ssh" }
+        [pscustomobject]@{ Category = "security"; Name = "sslgen"; Description = "Generate a self-signed TLS certificate and key for local dev"; Usage = "sslgen [domain]"; Deps = "openssl" }
+        [pscustomobject]@{ Category = "security"; Name = "randhex"; Description = "Generate a random hex secret or API key"; Usage = "randhex [bytes]"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "csvview"; Description = "Pretty-print a CSV file as an aligned terminal table"; Usage = "csvview <file.csv>"; Deps = "" }
+        [pscustomobject]@{ Category = "prod"; Name = "json2yaml"; Description = "Convert a JSON file to YAML"; Usage = "json2yaml <file.json>"; Deps = "yq,python3" }
+        [pscustomobject]@{ Category = "prod"; Name = "yaml2json"; Description = "Convert a YAML file to JSON"; Usage = "yaml2json <file.yaml>"; Deps = "yq,python3" }
     )
 }
 

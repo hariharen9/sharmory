@@ -321,3 +321,60 @@ scpup() {
         scp "$1" "$2"
     fi
 }
+
+# Subnet / CIDR calculator (network, broadcast, netmask, usable range, hosts)
+# Usage: cidr <ip/prefix>
+cidr() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: cidr <ip/prefix>  (e.g. 192.168.1.0/24)"
+        return 1
+    fi
+    _sharmory_need python3 || return 1
+    python3 -c "
+import ipaddress, sys
+try:
+    net = ipaddress.ip_network(sys.argv[1], strict=False)
+except ValueError as e:
+    print(f'Invalid CIDR: {e}')
+    sys.exit(1)
+print(f'Network   : {net.network_address}/{net.prefixlen}')
+if net.version == 4:
+    print(f'Netmask   : {net.netmask}')
+    print(f'Broadcast : {net.broadcast_address}')
+    if net.prefixlen <= 30:
+        first = net.network_address + 1
+        last = net.broadcast_address - 1
+        print(f'Usable    : {first} - {last} ({net.num_addresses - 2} hosts)')
+    else:
+        print(f'Addresses : {net.num_addresses}')
+else:
+    print(f'Addresses : {net.num_addresses}')
+" "$1"
+}
+
+# Compare DNS A record propagation across Cloudflare (1.1.1.1), Google (8.8.8.8), and Quad9 (9.9.9.9)
+# Usage: dnsprop <domain>
+dnsprop() {
+    if [[ -z "$1" ]]; then
+        echo "Usage: dnsprop <domain>"
+        return 1
+    fi
+    _sharmory_need dig || return 1
+    local domain="$1" resolver res
+    for resolver in 1.1.1.1 8.8.8.8 9.9.9.9; do
+        res=$(dig +short @"$resolver" "$domain" A 2>/dev/null | tr '\n' ' ' | sed 's/ $//')
+        printf "%-10s -> %s\n" "$resolver" "${res:-(no A record)}"
+    done
+}
+
+# Open a quick SSH local port-forward tunnel
+# Usage: sshtunnel <local-port> <user@host> <remote-port>
+sshtunnel() {
+    if [[ -z "$1" || -z "$2" || -z "$3" ]]; then
+        echo "Usage: sshtunnel <local-port> <user@host> <remote-port>"
+        return 1
+    fi
+    _sharmory_need ssh || return 1
+    echo "Tunneling localhost:$1 -> $2 (127.0.0.1:$3) [Ctrl+C to stop]..."
+    ssh -N -L "${1}:127.0.0.1:${3}" "$2"
+}

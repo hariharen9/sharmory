@@ -443,3 +443,93 @@ function alias-list {
     }
 }
 
+
+# Pretty-print a CSV file as an aligned terminal table
+# Usage: csvview <file.csv>
+function csvview {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    Import-Csv $Path | Format-Table -AutoSize
+}
+
+# Convert a JSON file to YAML
+# Usage: json2yaml <file.json>
+function json2yaml {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    if (Get-Command yq -ErrorAction SilentlyContinue) {
+        yq -P $Path
+        return
+    }
+    $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" }
+          elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" }
+          else { $null }
+    if (-not $py) {
+        Write-Host "[!] Requires 'yq' or Python." -ForegroundColor Yellow
+        return
+    }
+    & $py -c "
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+try:
+    import yaml
+    print(yaml.safe_dump(data, sort_keys=False, default_flow_style=False), end='')
+except ImportError:
+    def emit(obj, indent=0):
+        pad = '  ' * indent
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if isinstance(v, (dict, list)) and v:
+                    print(f'{pad}{k}:')
+                    emit(v, indent + 1)
+                else:
+                    print(f'{pad}{k}: {json.dumps(v)}')
+        elif isinstance(obj, list):
+            for item in obj:
+                if isinstance(item, (dict, list)):
+                    print(f'{pad}-')
+                    emit(item, indent + 1)
+                else:
+                    print(f'{pad}- {json.dumps(item)}')
+        else:
+            print(f'{pad}{json.dumps(obj)}')
+    emit(data)
+" $Path
+}
+
+# Convert a YAML file to JSON
+# Usage: yaml2json <file.yaml>
+function yaml2json {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) {
+        Write-Host "File not found: $Path"
+        return
+    }
+    if (Get-Command yq -ErrorAction SilentlyContinue) {
+        yq -o=json $Path
+        return
+    }
+    $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" }
+          elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" }
+          else { $null }
+    if (-not $py) {
+        Write-Host "[!] Requires 'yq' or Python with PyYAML." -ForegroundColor Yellow
+        return
+    }
+    & $py -c "
+import json, sys
+try:
+    import yaml
+except ImportError:
+    print('Requires yq or PyYAML (pip install pyyaml).', file=sys.stderr)
+    sys.exit(1)
+with open(sys.argv[1], encoding='utf-8') as f:
+    print(json.dumps(yaml.safe_load(f), indent=2))
+" $Path
+}
