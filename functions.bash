@@ -4802,10 +4802,11 @@ _sharmory_registry_check() {
 
 _sharmory_self_usage() {
     cat <<'EOF'
-Usage: sharmory [list|help|run|doctor|setup|bench] [args]
+Usage: sharmory [list|search|help|run|doctor|setup|bench] [args]
 
   sharmory                    Interactive HUD (fzf, or a numbered menu)
   sharmory list [category]    List commands
+  sharmory search <keyword>   Search commands by name or description
   sharmory help [name]        Explain a command (or this orchestrator)
   sharmory run <name> [args]  Run a catalogued command
   sharmory doctor             Environment health check
@@ -4831,6 +4832,31 @@ _sharmory_list() {
     done
     if [[ $printed -eq 0 ]]; then
         echo "No commands in category: $filter"
+        return 1
+    fi
+}
+
+_sharmory_search() {
+    local query=${1:-}
+    if [[ -z "$query" ]]; then
+        echo "Usage: sharmory search <keyword>"
+        return 1
+    fi
+    local q="${query,,}"
+    local row printed=0
+    for row in "${_SHARMORY_REGISTRY[@]}"; do
+        _sharmory_parse_row "$row"
+        if [[ "${_sh_name,,}" == *"$q"* || "${_sh_desc,,}" == *"$q"* || "${_sh_cat,,}" == *"$q"* ]]; then
+            if [[ $printed -eq 0 ]]; then
+                printf "%-10s %-22s %s\n" "CATEGORY" "NAME" "DESCRIPTION"
+                printf "%-10s %-22s %s\n" "--------" "----" "-----------"
+            fi
+            printf "%-10s %-22s %s\n" "$_sh_cat" "$_sh_name" "$_sh_desc"
+            printed=1
+        fi
+    done
+    if [[ $printed -eq 0 ]]; then
+        echo "No commands matching: $query"
         return 1
     fi
 }
@@ -5426,6 +5452,10 @@ sharmory() {
             shift
             _sharmory_list "$1"
             ;;
+        search)
+            shift
+            _sharmory_search "$*"
+            ;;
         run)
             shift
             _sharmory_run "$@"
@@ -5447,4 +5477,34 @@ sharmory() {
             ;;
     esac
 }
+
+if [[ -n "${BASH_VERSION:-}" ]] && type complete &>/dev/null; then
+    _sharmory_complete() {
+        local cur="${COMP_WORDS[COMP_CWORD]}"
+        local sub="${COMP_WORDS[1]:-}"
+        if [[ $COMP_CWORD -eq 1 ]]; then
+            COMPREPLY=($(compgen -W "list search help run doctor setup bench" -- "$cur"))
+        elif [[ $COMP_CWORD -eq 2 ]]; then
+            local row words_list=""
+            if [[ "$sub" == "help" || "$sub" == "run" ]]; then
+                for row in "${_SHARMORY_REGISTRY[@]}"; do
+                    _sharmory_parse_row "$row"
+                    words_list+=" $_sh_name"
+                done
+                COMPREPLY=($(compgen -W "$words_list" -- "$cur"))
+            elif [[ "$sub" == "list" ]]; then
+                local -A seen=()
+                for row in "${_SHARMORY_REGISTRY[@]}"; do
+                    _sharmory_parse_row "$row"
+                    if [[ -z "${seen[$_sh_cat]+x}" ]]; then
+                        seen[$_sh_cat]=1
+                        words_list+=" $_sh_cat"
+                    fi
+                done
+                COMPREPLY=($(compgen -W "$words_list" -- "$cur"))
+            fi
+        fi
+    }
+    complete -F _sharmory_complete sharmory
+fi
 

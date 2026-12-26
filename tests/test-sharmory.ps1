@@ -1,4 +1,4 @@
-#requires -version 5.1
+﻿#requires -version 5.1
 #
 # test-sharmory.ps1 - sandboxed smoke test for every function in functions.ps1
 #
@@ -961,6 +961,14 @@ Invoke-SharmoryTest "sharmory list" {
 Invoke-SharmoryTest "sharmory list git" {
     $out = sharmory list git | Out-String
     if ($out -notmatch "gitundo") { throw "gitundo missing" }
+}
+Invoke-SharmoryTest "sharmory search" {
+    $out = sharmory search docker | Out-String
+    if ($out -notmatch "dockernuke") { throw "dockernuke missing from search" }
+}
+Invoke-SharmoryTest "sharmory search(miss)" {
+    $out = sharmory search zzznosuchcmdzzz | Out-String
+    if ($out -notmatch "No commands matching") { throw "expected no match message" }
 }
 Invoke-SharmoryTest "sharmory help mkcd" {
     $out = sharmory help mkcd | Out-String

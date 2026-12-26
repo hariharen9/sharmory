@@ -11,10 +11,11 @@ function Get-SharmoryRegistryEntry {
 
 function Show-SharmoryUsage {
     @"
-Usage: sharmory [list|help|run|doctor|setup|bench] [args]
+Usage: sharmory [list|search|help|run|doctor|setup|bench] [args]
 
   sharmory                    Interactive HUD (fzf, or a numbered menu)
   sharmory list [category]    List commands
+  sharmory search <keyword>   Search commands by name or description
   sharmory help [name]        Explain a command (or this orchestrator)
   sharmory run <name> [args]  Run a catalogued command
   sharmory doctor             Environment health check
@@ -33,6 +34,29 @@ function Show-SharmoryList {
     }
     if (-not $rows) {
         Write-Output "No commands in category: $Category"
+        return
+    }
+    Write-Output ("{0,-10} {1,-22} {2}" -f "CATEGORY", "NAME", "DESCRIPTION")
+    Write-Output ("{0,-10} {1,-22} {2}" -f "--------", "----", "-----------")
+    foreach ($r in $rows) {
+        Write-Output ("{0,-10} {1,-22} {2}" -f $r.Category, $r.Name, $r.Description)
+    }
+}
+
+function Show-SharmorySearch {
+    param([string]$Query)
+    if (-not $Query) {
+        Write-Output "Usage: sharmory search <keyword>"
+        return
+    }
+    $q = $Query.ToLower()
+    $rows = Get-SharmoryRegistry | Where-Object {
+        $_.Name.ToLower().Contains($q) -or
+        $_.Description.ToLower().Contains($q) -or
+        $_.Category.ToLower().Contains($q)
+    }
+    if (-not $rows) {
+        Write-Output "No commands matching: $Query"
         return
     }
     Write-Output ("{0,-10} {1,-22} {2}" -f "CATEGORY", "NAME", "DESCRIPTION")
@@ -584,6 +608,10 @@ function sharmory {
             $cat = if ($Rest -and $Rest.Count -gt 0) { $Rest[0] } else { $null }
             Show-SharmoryList $cat
         }
+        "search" {
+            $q = if ($Rest -and $Rest.Count -gt 0) { $Rest -join " " } else { $null }
+            Show-SharmorySearch $q
+        }
         "run" {
             if (-not $Rest -or $Rest.Count -eq 0) {
                 Write-Output "Usage: sharmory run <name> [args...]"
@@ -602,6 +630,29 @@ function sharmory {
         default {
             Write-Output "Unknown subcommand: $Command"
             Show-SharmoryUsage
+        }
+    }
+}
+
+if (Get-Command Register-ArgumentCompleter -ErrorAction SilentlyContinue) {
+    Register-ArgumentCompleter -CommandName sharmory -ScriptBlock {
+        param($wordToComplete, $commandAst, $cursorPosition)
+        $tokens = $commandAst.CommandElements
+        $count = $tokens.Count
+        if ($count -le 1 -or ($count -eq 2 -and $wordToComplete)) {
+            @("list", "search", "help", "run", "doctor", "setup", "bench") |
+                Where-Object { $_ -like "$wordToComplete*" } |
+                ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, "ParameterValue", $_) }
+            return
+        }
+        $sub = $tokens[1].Extent.Text
+        if ($sub -in @("help", "run")) {
+            Get-SharmoryRegistry | Where-Object { $_.Name -like "$wordToComplete*" } |
+                ForEach-Object { [System.Management.Automation.CompletionResult]::new($_.Name, $_.Name, "ParameterValue", $_.Description) }
+        } elseif ($sub -eq "list") {
+            (Get-SharmoryRegistry | Select-Object -ExpandProperty Category -Unique) |
+                Where-Object { $_ -like "$wordToComplete*" } |
+                ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, "ParameterValue", $_) }
         }
     }
 }
